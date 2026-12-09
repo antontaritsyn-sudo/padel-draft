@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sunday Padel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#edf2fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08122b" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Sunday Padel" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="/padel-draft/manifest.json" />
+    <link rel="apple-touch-icon" href="/padel-draft/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/padel-draft/icon-192.png" />
+    <script>
+      // Офлайн-режим работает только по HTTPS (и на localhost).
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("/padel-draft/sw.js");
+      }
+      // Просим браузер не стирать данные при нехватке места.
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist();
+      }
+    </script>
+  <link rel="preload" as="script" href="/padel-draft/assets/padel-app-dxh60f7ca9fc8a4f083.js" crossorigin></head>
+  <body>
+    <div id="main"></div>
+  <script type="module" async src="/padel-draft/assets/padel-app-dxh60f7ca9fc8a4f083.js"></script>
+            </body>
+</html>
