@@ -282,3 +282,59 @@ fn settings_and_players_validation() {
     let even = Settings { points_to_win: 24, ..Settings::default() };
     assert!(matches!(Tournament::new(even, names()), Err(Error::InvalidSettings(_))));
 }
+
+/// Все комбинации настроек: длина матча, число раундов (включая больше 7), режим выбора, много зёрен.
+#[test]
+fn all_configurations_play_to_the_end() {
+    let mut combos = 0;
+    for points in [3u32, 11, 15, 21, 25, 31] {
+        for rounds in 1..=12u32 {
+            for mode in [DraftMode::Any, DraftMode::LosersOnly] {
+                for seed in 0..25u32 {
+                    let settings = Settings { points_to_win: points, rounds, draft_mode: mode, seed };
+                    let mut t = Tournament::new(settings, names()).unwrap();
+                    let mut rng = Lcg(seed as u64 * 31 + rounds as u64);
+                    let mut guard = 0;
+                    loop {
+                        guard += 1;
+                        assert!(guard < 500, "турнир не завершается: {points}/{rounds}/{mode:?}/{seed}");
+                        match t.phase() {
+                            Phase::Finished => break,
+                            Phase::Playing { round, missing_courts } => {
+                                for c in missing_courts {
+                                    let a = (rng.next() % (points as u64 + 1)) as u32;
+                                    let a = if a == points - a { a + 1 } else { a };
+                                    t.set_score(round, c, a, points - a).unwrap();
+                                }
+                            }
+                            Phase::Drafting { chooser, candidates, .. } => {
+                                assert!(!candidates.is_empty());
+                                t.pick(chooser, candidates[(rng.next() % candidates.len() as u64) as usize]).unwrap();
+                            }
+                        }
+                    }
+                    assert_eq!(t.rounds().len() as u32, rounds);
+                    // каждый раунд — все 8 игроков ровно по разу
+                    for r in t.rounds() {
+                        let mut ids: Vec<_> = r.matches.iter().flat_map(|m| m.a.iter().chain(m.b.iter())).copied().collect();
+                        ids.sort();
+                        assert_eq!(ids, (0..8).collect::<Vec<_>>());
+                    }
+                    // сумма очков и разниц
+                    let st = t.standings();
+                    assert_eq!(st.iter().map(|s| s.points).sum::<u32>(), 4 * points * rounds);
+                    assert_eq!(st.iter().map(|s| s.diff).sum::<i32>(), 0);
+                    // сохранение и загрузка дают то же состояние
+                    assert_eq!(Tournament::from_json(&t.to_json()).unwrap(), t);
+                    // лимит: пара «выбирающий → выбранный» не повторяется
+                    let mut seen = std::collections::HashSet::new();
+                    for p in t.picks() {
+                        assert!(seen.insert((p.chooser, p.chosen)));
+                    }
+                    combos += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(combos, 6 * 12 * 2 * 25);
+}

@@ -320,8 +320,6 @@ fn App() -> Element {
 fn Setup() -> Element {
     let mut ctx = use_context::<Ctx>();
     let mut names = use_signal(|| vec![String::new(); PLAYERS]);
-    let mut points = use_signal(|| 21u32);
-    let mut rounds = use_signal(|| 7u32);
     let mut mode = use_signal(|| DraftMode::Any);
 
     rsx! {
@@ -358,32 +356,7 @@ fn Setup() -> Element {
 
         section { class: "panel",
             h3 { "Правила" }
-            div { class: "opt",
-                span { class: "opt-label", "Играем до очков" }
-                div { class: "seg",
-                    for v in [15u32, 21, 25] {
-                        button {
-                            key: "{v}",
-                            class: if *points.read() == v { "seg-b on" } else { "seg-b" },
-                            onclick: move |_| points.set(v),
-                            "{v}"
-                        }
-                    }
-                }
-            }
-            div { class: "opt",
-                span { class: "opt-label", "Раундов" }
-                div { class: "seg",
-                    for v in [5u32, 6, 7] {
-                        button {
-                            key: "{v}",
-                            class: if *rounds.read() == v { "seg-b on" } else { "seg-b" },
-                            onclick: move |_| rounds.set(v),
-                            "{v}"
-                        }
-                    }
-                }
-            }
+            p { class: "lead", "8 игроков, 2 корта, 7 раундов, играем до 21 очка." }
             div { class: "opt",
                 span { class: "opt-label", "Кого можно выбрать в напарники" }
                 div { class: "seg",
@@ -406,8 +379,8 @@ fn Setup() -> Element {
             onclick: move |_| {
                 let seed = (js_sys::Math::random() * 4_294_967_295.0) as u32;
                 let settings = Settings {
-                    points_to_win: *points.read(),
-                    rounds: *rounds.read(),
+                    points_to_win: 21,
+                    rounds: 7,
                     draft_mode: *mode.read(),
                     seed,
                 };
