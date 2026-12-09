@@ -287,9 +287,8 @@ fn Splash(open: Signal<bool>) -> Element {
                         }
                         going.set(true);
                         spawn(async move {
-                            // без анимации (системная настройка) открываем сразу
-                            let mut ev = document::eval("const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; await new Promise(r => setTimeout(r, rm ? 0 : 1300)); dioxus.send(true);");
-                            let _ = ev.recv::<bool>().await;
+                            // ждём конец анимации удара и открываем приложение
+                            gloo_timers::future::TimeoutFuture::new(1300).await;
                             open.set(false);
                         });
                     },

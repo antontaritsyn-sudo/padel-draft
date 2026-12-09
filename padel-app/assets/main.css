@@ -300,7 +300,8 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .dock-b.on .dock-i { background: var(--ball); color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+  /* заставка со стартовой анимацией — исключение: она короткая и запускается самим игроком */
+  :not(.splash):not(.splash *) { animation: none !important; transition: none !important; }
 }
 
 /* ---------- планшеты и складные экраны: корты рядом ---------- */
