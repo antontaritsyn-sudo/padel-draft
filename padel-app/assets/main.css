@@ -176,12 +176,21 @@ h3 { font-size: 18px; font-weight: 750; }
   position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 220px;
   border: 3px solid #fff; border-radius: 22px; overflow: hidden;
   background:
-    linear-gradient(rgba(255,255,255,.85), rgba(255,255,255,.85)) 30% 0 / 2px 100% no-repeat,
-    linear-gradient(rgba(255,255,255,.85), rgba(255,255,255,.85)) 70% 0 / 2px 100% no-repeat,
-    linear-gradient(rgba(255,255,255,.85), rgba(255,255,255,.85)) 50% 50% / 40% 2px no-repeat,
+    linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.7)) 15.25% 0 / 2px 100% no-repeat,
+    linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.7)) 84.75% 0 / 2px 100% no-repeat,
+    linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.7)) 50% 50% / 69.5% 2px no-repeat,
     linear-gradient(160deg, var(--court) 0%, var(--court-2) 100%);
   box-shadow: 0 10px 24px rgba(18, 58, 140, 0.28);
 }
+/* стеклянные задние стенки: светлая полоса из трёх панелей */
+.pitch::before, .pitch::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 6.5%; z-index: 2; pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, transparent 0, transparent calc(33.333% - 1px), rgba(255,255,255,.55) calc(33.333% - 1px), rgba(255,255,255,.55) 33.333%),
+    linear-gradient(90deg, rgba(200,230,255,.38), rgba(200,230,255,.12));
+}
+.pitch::before { left: 0; border-right: 2px solid rgba(255,255,255,.75); }
+.pitch::after { right: 0; border-left: 2px solid rgba(255,255,255,.75); }
 .netline {
   position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; z-index: 2; pointer-events: none;
   background: repeating-linear-gradient(180deg, #fff 0 7px, rgba(255,255,255,.35) 7px 11px);
@@ -201,7 +210,7 @@ h3 { font-size: 18px; font-weight: 750; }
 
 .half {
   position: relative; z-index: 1; background: transparent; border: 0; color: #fff;
-  padding: 16px 10px 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 16px 11% 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 10px;
   transition: background 0.12s;
 }
 .half:active:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
@@ -261,14 +270,6 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .tile-name { font-size: 19px; font-weight: 800; }
 .tile-pts { color: var(--muted); font-size: 14px; font-weight: 600; }
 
-.champ {
-  order: -1;
-  display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 28px;
-  background: linear-gradient(160deg, var(--court), var(--court-2)); color: #fff; border: 3px solid #fff;
-}
-.champ .draft-q { color: rgba(255, 255, 255, 0.8); }
-.champ-pts { color: var(--ball); font-weight: 750; }
-
 /* ---------- таблица ---------- */
 .board { display: flex; flex-direction: column; }
 .row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--outline); }
@@ -278,7 +279,11 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .row-name { font-weight: 800; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row-pts { font-weight: 900; font-size: 22px; font-variant-numeric: tabular-nums; }
+.row-pts { font-weight: 900; font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.diff { font-size: 15px; font-weight: 750; color: var(--muted); }
+.diff.up { color: #1f9d5b; }
+.diff.down { color: var(--danger); }
+@media (prefers-color-scheme: dark) { .diff.up { color: #4fdc8a; } }
 .bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
 .bar-in { display: block; height: 100%; border-radius: 4px; background: var(--court); }
 .row-meta { color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -320,3 +325,27 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
   .app > .match { grid-column: auto; }
   .app > .panel.flush, .app > .hero { max-width: 560px; justify-self: center; width: 100%; }
 }
+
+/* ---------- итоги турнира ---------- */
+.podium {
+  width: min(460px, 100%); border-radius: 30px; padding: 22px; color: #fff;
+  background: linear-gradient(160deg, #1fb56a, #0a7142);
+  border: 3px solid #fff; box-shadow: 0 18px 44px rgba(4, 50, 28, 0.45);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.podium.inline { order: -1; width: 100%; box-shadow: 0 10px 24px rgba(10, 113, 66, 0.3); }
+.pod-head { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
+.pod-head .ico { width: 28px; height: 28px; color: var(--ball); }
+.pod-win { display: flex; align-items: center; gap: 14px; }
+.pod-win .avatar { width: 68px; height: 68px; font-size: 30px; }
+.pod-name { font-size: 32px; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; }
+.pod-pts { color: var(--ball); font-weight: 800; margin-top: 2px; }
+.pod-row { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.16); border-radius: 18px; padding: 10px 14px; font-weight: 750; }
+.pod-place { min-width: 62px; opacity: .85; font-size: 14px; font-weight: 700; }
+.pod-sum { margin-left: auto; font-variant-numeric: tabular-nums; }
+.overlay {
+  position: fixed; inset: 0; z-index: 40; padding: 20px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 12, 30, 0.62); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+}
+.overlay .podium { animation: pop 0.2s ease-out; }

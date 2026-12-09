@@ -29,6 +29,8 @@ fn persist(t: &Option<Tournament>) -> bool {
 struct Ctx {
     state: Signal<Option<Tournament>>,
     notice: Signal<Option<String>>,
+    /// Окно с итогами уже закрыто пользователем.
+    seen: Signal<bool>,
 }
 
 impl Ctx {
@@ -108,11 +110,6 @@ fn Avatar(id: PlayerId, name: String, #[props(default)] small: bool) -> Element 
 
 #[component]
 fn Icon(kind: &'static str) -> Element {
-    let d = match kind {
-        "play" => "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-7.6 7.2c3.3.2 6.2-1.2 7.4-4.4M19.6 13.8c-3.3-.2-6.2 1.2-7.4 4.4",
-        "table" => "M7 4h10v4a5 5 0 0 1-10 0V4Zm0 2H4v1a3 3 0 0 0 3 3m10-4h3v1a3 3 0 0 1-3 3M12 13v4m-4 3h8m-6-3h4",
-        _ => "M12 3 5 6v5c0 4.4 2.9 8.3 7 10 4.1-1.7 7-5.6 7-10V6l-7-3Zm-3 9 2.2 2.2L15 10.5",
-    };
     rsx! {
         svg {
             class: "ico",
@@ -124,8 +121,66 @@ fn Icon(kind: &'static str) -> Element {
             stroke_width: "2",
             stroke_linecap: "round",
             stroke_linejoin: "round",
-            path { d }
+            match kind {
+                // ракетка для падела: цельная голова с отверстиями, короткая ручка, рядом мяч
+                "play" => rsx! {
+                    g { transform: "rotate(32 12 12)",
+                        path { d: "M12 2.5c3.9 0 6.2 2.9 6.2 6.2 0 3.2-1.9 5-3.7 6.1H9.5c-1.8-1.1-3.7-2.9-3.7-6.1 0-3.3 2.3-6.2 6.2-6.2Z" }
+                        path { d: "M12 14.8v6.2", stroke_width: "3" }
+                        circle { cx: "9.8", cy: "7", r: "0.8", fill: "currentColor", stroke: "none" }
+                        circle { cx: "12", cy: "7", r: "0.8", fill: "currentColor", stroke: "none" }
+                        circle { cx: "14.2", cy: "7", r: "0.8", fill: "currentColor", stroke: "none" }
+                        circle { cx: "9.8", cy: "9.6", r: "0.8", fill: "currentColor", stroke: "none" }
+                        circle { cx: "12", cy: "9.6", r: "0.8", fill: "currentColor", stroke: "none" }
+                        circle { cx: "14.2", cy: "9.6", r: "0.8", fill: "currentColor", stroke: "none" }
+                        circle { cx: "11", cy: "12.2", r: "0.8", fill: "currentColor", stroke: "none" }
+                        circle { cx: "13", cy: "12.2", r: "0.8", fill: "currentColor", stroke: "none" }
+                    }
+                    circle { cx: "4.6", cy: "18.4", r: "2.5", fill: "currentColor", stroke: "none" }
+                },
+                "table" => rsx! { path { d: "M7 4h10v4a5 5 0 0 1-10 0V4Zm0 2H4v1a3 3 0 0 0 3 3m10-4h3v1a3 3 0 0 1-3 3M12 13v4m-4 3h8m-6-3h4" } },
+                _ => rsx! { path { d: "M12 3 5 6v5c0 4.4 2.9 8.3 7 10 4.1-1.7 7-5.6 7-10V6l-7-3Zm-3 9 2.2 2.2L15 10.5" } },
+            }
         }
+    }
+}
+
+/// Итоги: победитель и 2–3 места (при равенстве мест показываем всех).
+fn podium(rows: &[Standing]) -> Element {
+    let winners: Vec<&Standing> = rows.iter().filter(|r| r.place == 1).collect();
+    let others: Vec<&Standing> = rows.iter().filter(|r| r.place == 2 || r.place == 3).collect();
+    let title = if winners.len() > 1 { "Победители" } else { "Победитель" };
+    rsx! {
+        div { class: "pod-head",
+            Icon { kind: "table" }
+            span { "{title}" }
+        }
+        for w in winners {
+            div { class: "pod-win", key: "{w.player}",
+                Avatar { id: w.player, name: w.name.clone() }
+                div {
+                    div { class: "pod-name", "{w.name}" }
+                    div { class: "pod-pts", "{w.points} очков ({fmt_diff(w.diff)})" }
+                }
+            }
+        }
+        for r in others {
+            div { class: "pod-row", key: "{r.player}",
+                span { class: "pod-place", "{r.place} место" }
+                Avatar { id: r.player, name: r.name.clone(), small: true }
+                span { "{r.name}" }
+                span { class: "pod-sum", "{r.points} ({fmt_diff(r.diff)})" }
+            }
+        }
+    }
+}
+
+/// Разница очков со знаком: +12, −5, 0.
+fn fmt_diff(d: i32) -> String {
+    match d {
+        0 => "0".to_string(),
+        d if d > 0 => format!("+{d}"),
+        d => format!("−{}", -d),
     }
 }
 
@@ -146,7 +201,8 @@ fn main() {
 fn App() -> Element {
     let state = use_signal(load);
     let notice = use_signal(|| None::<String>);
-    let ctx = use_context_provider(|| Ctx { state, notice });
+    let seen = use_signal(|| false);
+    let ctx = use_context_provider(|| Ctx { state, notice, seen });
     let mut tab = use_signal(|| Tab::Play);
 
     let tour = ctx.state.read().clone();
@@ -515,30 +571,30 @@ fn Play() -> Element {
                     }
                 }
             }
-            Phase::Finished => {
-                let champ = standings.first().cloned();
-                rsx! {
-                    if let Some(w) = champ {
-                        section { class: "champ",
-                            Avatar { id: w.player, name: w.name.clone() }
-                            div {
-                                p { class: "draft-q", "Победитель" }
-                                h2 { "{w.name}" }
-                                p { class: "champ-pts", "{w.points} очков, разница {w.diff}" }
-                            }
-                        }
-                    }
-                    p { class: "status", "Полная таблица и копия данных на соседних вкладках." }
+            Phase::Finished => rsx! {
+                section { class: "podium inline", { podium(&standings) } }
+                p { class: "status", "Полная таблица и копия данных на соседних вкладках." }
+            },
+        }
+
+        if matches!(phase, Phase::Finished) && !*ctx.seen.read() {
+            div { class: "overlay", role: "dialog", aria_modal: "true", aria_label: "Итоги турнира",
+                div { class: "podium", { podium(&standings) }
+                    button { class: "cta", onclick: move |_| { let mut sn = ctx.seen; sn.set(true) }, "Закрыть" }
                 }
             }
         }
 
         button {
             class: "quiet",
-            onclick: move |_| ctx.act(|t| {
-                t.undo();
-                Ok(())
-            }),
+            onclick: move |_| {
+                let mut sn = ctx.seen;
+                sn.set(false);
+                ctx.act(|t| {
+                    t.undo();
+                    Ok(())
+                })
+            },
             "Отменить последнее действие"
         }
     }
@@ -565,10 +621,13 @@ fn TableView() -> Element {
                         div { class: "row-main",
                             div { class: "row-top",
                                 span { class: "row-name", "{r.name}" }
-                                span { class: "row-pts", "{r.points}" }
+                                span { class: "row-pts",
+                                    "{r.points}"
+                                    span { class: if r.diff > 0 { "diff up" } else if r.diff < 0 { "diff down" } else { "diff" }, " ({fmt_diff(r.diff)})" }
+                                }
                             }
                             div { class: "bar", span { class: "bar-in", style: "width: {r.points * 100 / top}%" } }
-                            span { class: "row-meta", "разница {r.diff}, побед {r.wins} из {r.played}" }
+                            span { class: "row-meta", "выиграно {r.wins} из {r.played} матчей" }
                         }
                     }
                 }
@@ -651,6 +710,8 @@ fn Backup() -> Element {
                     class: "danger",
                     onclick: move |_| {
                         ctx.state.set(None);
+                        let mut sn = ctx.seen;
+                        sn.set(false);
                         persist(&None);
                         confirm_new.set(false);
                         ctx.notice.set(None);
