@@ -265,7 +265,7 @@ fn Splash(open: Signal<bool>) -> Element {
             div { class: "splash-main",
                 span { class: "ball big", aria_hidden: "true" }
                 h1 { "Sunday Padel" }
-                p { class: "splash-sub", "Турнир по паделу на 8 игроков" }
+                p { class: "splash-sub", "Draft Mexicano" }
             }
             Powered { splash: true }
         }
