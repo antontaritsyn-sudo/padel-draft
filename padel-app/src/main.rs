@@ -123,21 +123,20 @@ fn Icon(kind: &'static str) -> Element {
             stroke_linecap: "round",
             stroke_linejoin: "round",
             match kind {
-                // ракетка для падела: цельная голова с отверстиями, короткая ручка, рядом мяч
+                // ракетка для падела: цельная голова с отверстиями, перемычка и короткая толстая ручка
                 "play" => rsx! {
-                    g { transform: "rotate(32 12 12)",
-                        path { d: "M12 2.5c3.9 0 6.2 2.9 6.2 6.2 0 3.2-1.9 5-3.7 6.1H9.5c-1.8-1.1-3.7-2.9-3.7-6.1 0-3.3 2.3-6.2 6.2-6.2Z" }
-                        path { d: "M12 14.8v6.2", stroke_width: "3" }
-                        circle { cx: "9.8", cy: "7", r: "0.8", fill: "currentColor", stroke: "none" }
-                        circle { cx: "12", cy: "7", r: "0.8", fill: "currentColor", stroke: "none" }
-                        circle { cx: "14.2", cy: "7", r: "0.8", fill: "currentColor", stroke: "none" }
-                        circle { cx: "9.8", cy: "9.6", r: "0.8", fill: "currentColor", stroke: "none" }
-                        circle { cx: "12", cy: "9.6", r: "0.8", fill: "currentColor", stroke: "none" }
-                        circle { cx: "14.2", cy: "9.6", r: "0.8", fill: "currentColor", stroke: "none" }
-                        circle { cx: "11", cy: "12.2", r: "0.8", fill: "currentColor", stroke: "none" }
-                        circle { cx: "13", cy: "12.2", r: "0.8", fill: "currentColor", stroke: "none" }
+                    g { transform: "rotate(35 12 12)",
+                        path { d: "M12 1.6c4.5 0 7.3 3 7.3 6.8 0 3.9-2.6 6-5 7.7H9.7c-2.4-1.7-5-3.8-5-7.7 0-3.8 2.8-6.8 7.3-6.8Z" }
+                        path { d: "M9.6 16.3h4.8l-.7 2H10.3z", fill: "currentColor", stroke_width: "1" }
+                        path { d: "M12 18.3v3.9", stroke_width: "3.2" }
+                        circle { cx: "10.2", cy: "5.9", r: "0.85", fill: "currentColor", stroke: "none" }
+                        circle { cx: "13.8", cy: "5.9", r: "0.85", fill: "currentColor", stroke: "none" }
+                        circle { cx: "12", cy: "8.5", r: "0.85", fill: "currentColor", stroke: "none" }
+                        circle { cx: "8.8", cy: "9.2", r: "0.85", fill: "currentColor", stroke: "none" }
+                        circle { cx: "15.2", cy: "9.2", r: "0.85", fill: "currentColor", stroke: "none" }
+                        circle { cx: "10.5", cy: "11.9", r: "0.85", fill: "currentColor", stroke: "none" }
+                        circle { cx: "13.5", cy: "11.9", r: "0.85", fill: "currentColor", stroke: "none" }
                     }
-                    circle { cx: "4.6", cy: "18.4", r: "2.5", fill: "currentColor", stroke: "none" }
                 },
                 "plus" => rsx! { path { d: "M12 5v14M5 12h14" } },
                 "table" => rsx! { path { d: "M7 4h10v4a5 5 0 0 1-10 0V4Zm0 2H4v1a3 3 0 0 0 3 3m10-4h3v1a3 3 0 0 1-3 3M12 13v4m-4 3h8m-6-3h4" } },
@@ -702,7 +701,7 @@ fn Backup() -> Element {
     rsx! {
         section { class: "panel",
             h2 { "Копия данных" }
-            p { class: "lead", "Safari на iPhone может стереть данные сайта, если им долго не пользоваться. Сохраните копию после каждого турнира." }
+            p { class: "lead", "Данные хранятся только на этом устройстве. Они пропадут, если очистить данные приложения или сменить телефон. Сохраните копию после каждого турнира." }
             button { class: "cta", onclick: move |_| copy_text(ctx, json.clone(), "Копия скопирована."), "Скопировать копию" }
             button { class: "quiet", onclick: move |_| download_text(ctx, "padel-turnir.json", json2.clone()), "Скачать файл" }
         }
