@@ -96,19 +96,6 @@ fn download_text(ctx: Ctx, filename: &str, text: String) {
 
 // ---------- мелкие компоненты ----------
 
-/// Круглый аватар игрока: цвет закреплён за номером игрока и одинаков на всех экранах.
-#[component]
-fn Avatar(id: PlayerId, name: String, #[props(default)] small: bool) -> Element {
-    let initial = name.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default();
-    rsx! {
-        span {
-            class: if small { "avatar sm" } else { "avatar" },
-            aria_hidden: "true",
-            "{initial}"
-        }
-    }
-}
-
 #[component]
 fn Icon(kind: &'static str) -> Element {
     rsx! {
@@ -158,7 +145,6 @@ fn podium(rows: &[Standing]) -> Element {
         }
         for w in winners {
             div { class: "pod-win", key: "{w.player}",
-                Avatar { id: w.player, name: w.name.clone() }
                 div {
                     div { class: "pod-name", "{w.name}" }
                     div { class: "pod-pts", "{w.points} очков" }
@@ -168,7 +154,6 @@ fn podium(rows: &[Standing]) -> Element {
         for r in others {
             div { class: "pod-row", key: "{r.player}",
                 span { class: "pod-place", "{r.place} место" }
-                Avatar { id: r.player, name: r.name.clone(), small: true }
                 span { "{r.name}" }
                 span { class: "pod-sum", "{r.points}" }
             }
@@ -351,9 +336,7 @@ fn Setup() -> Element {
             div { class: "players",
                 for i in 0..PLAYERS {
                     label { class: "prow", key: "{i}",
-                        span { class: "avatar", aria_hidden: "true",
-                            if names.read()[i].trim().is_empty() { "{i + 1}" } else { "{names.read()[i].trim().chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default()}" }
-                        }
+                        span { class: "pnum", aria_hidden: "true", "{i + 1}" }
                         input {
                             class: "field",
                             placeholder: "Имя игрока",
@@ -558,7 +541,6 @@ fn Play() -> Element {
                 rsx! {
                     section { class: "draft",
                         div { class: "draft-top",
-                            Avatar { id: chooser, name: chooser_name.clone() }
                             div {
                                 p { class: "draft-q", "Выбирает напарника" }
                                 h2 { "{chooser_name}" }
@@ -568,7 +550,6 @@ fn Play() -> Element {
                             for (i , c) in captains.iter().copied().enumerate() {
                                 li { key: "{c}", class: if c == chooser { "q now" } else { "q" },
                                     span { class: "q-n", "{i + 1}" }
-                                    Avatar { id: c, name: tour.name(c).to_string(), small: true }
                                     span { "{tour.name(c)}" }
                                     span { class: "q-pts", "{points_of(c)}" }
                                 }
@@ -576,10 +557,8 @@ fn Play() -> Element {
                         }
                         for (x , y) in made {
                             p { class: "made", key: "{x}",
-                                Avatar { id: x, name: tour.name(x).to_string(), small: true }
                                 span { "{tour.name(x)}" }
                                 span { class: "arrow", "выбрал" }
-                                Avatar { id: y, name: tour.name(y).to_string(), small: true }
                                 span { "{tour.name(y)}" }
                             }
                         }
@@ -589,7 +568,6 @@ fn Play() -> Element {
                                     key: "{c}",
                                     class: "tile",
                                     onclick: move |_| ctx.act(move |t| t.pick(chooser, c)),
-                                    Avatar { id: c, name: tour.name(c).to_string() }
                                     span { class: "tile-name", "{tour.name(c)}" }
                                     span { class: "tile-pts", "{points_of(c)} очков" }
                                 }
@@ -644,7 +622,6 @@ fn TableView() -> Element {
                 for r in rows {
                     li { key: "{r.player}", class: if r.place == 1 { "row top1" } else { "row" },
                         span { class: "place", "{r.place}" }
-                        Avatar { id: r.player, name: r.name.clone() }
                         div { class: "row-main",
                             div { class: "row-top",
                                 span { class: "row-name", "{r.name}" }
