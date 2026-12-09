@@ -251,21 +251,19 @@ fn Powered(#[props(default)] only: &'static str, #[props(default)] splash: bool)
     }
 }
 
-/// Стартовый экран: название и «powered by». Закрывается сам или по нажатию.
+/// Стартовый экран: название и «powered by». Закрывается кнопкой.
 #[component]
 fn Splash(open: Signal<bool>) -> Element {
     let mut open = open;
-    use_future(move || async move {
-        let mut ev = document::eval("await new Promise(r => setTimeout(r, 2200)); dioxus.send(true);");
-        let _ = ev.recv::<bool>().await;
-        open.set(false);
-    });
+    let ctx = use_context::<Ctx>();
+    let resume = ctx.state.read().is_some();
     rsx! {
-        div { class: "splash", role: "presentation", onclick: move |_| open.set(false),
+        div { class: "splash", role: "dialog", aria_label: "Sunday Padel",
             div { class: "splash-main",
                 span { class: "ball big", aria_hidden: "true" }
                 h1 { "Sunday Padel" }
                 p { class: "splash-sub", "Draft Mexicano" }
+                button { class: "cta splash-go", onclick: move |_| open.set(false), if resume { "Продолжить" } else { "Старт" } }
             }
             Powered { splash: true }
         }
