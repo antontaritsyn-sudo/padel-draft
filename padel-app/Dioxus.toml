@@ -3,7 +3,7 @@ name = "padel-app"
 public_dir = "public"
 
 [web.app]
-title = "Padel Draft"
+title = "Sunday Padel"
 base_path = "padel-draft"
 
 [web.watcher]

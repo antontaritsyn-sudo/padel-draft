@@ -1,6 +1,6 @@
 {
-  "name": "Padel Draft",
-  "short_name": "Padel Draft",
+  "name": "Sunday Padel",
+  "short_name": "Sunday Padel",
   "description": "Турнир по паделу: драфт напарников, счёт и таблица. Работает без интернета.",
   "lang": "ru",
   "start_url": "./",

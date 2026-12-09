@@ -1,4 +1,4 @@
-# Padel Tournament — Draft Mexicano
+# Sunday Padel — Draft Mexicano
 
 Этап 1: библиотека `padel-core` (Rust, без интерфейса). UI, PWA и Android — следующие этапы.
 

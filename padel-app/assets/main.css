@@ -75,6 +75,7 @@ button:disabled { cursor: default; }
 /* ---------- шапка ---------- */
 .top { display: flex; flex-direction: column; gap: 10px; order: -2; }
 .brand { display: flex; align-items: center; gap: 10px; }
+.brand h1 { flex: 1; min-width: 0; white-space: nowrap; font-size: 21px; }
 h1 { font-size: 22px; font-weight: 850; letter-spacing: -0.01em; }
 .sub { color: var(--muted); font-size: 15px; font-weight: 600; }
 
@@ -349,3 +350,20 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
   background: rgba(5, 12, 30, 0.62); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
 }
 .overlay .podium { animation: pop 0.2s ease-out; }
+
+/* ---------- новый турнир ---------- */
+.newbtn {
+  display: inline-flex; flex: none; white-space: nowrap; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px 0 10px;
+  border-radius: 24px; border: 2px solid var(--outline); background: var(--surface); font-weight: 750; font-size: 15px;
+}
+.newbtn .ico { width: 20px; height: 20px; }
+.newbtn:active { background: var(--surface-2); }
+.sheet {
+  width: min(440px, 100%); background: var(--surface); border: 1px solid var(--outline); border-radius: 28px;
+  padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 44px rgba(5, 12, 30, 0.4);
+}
+.newbtn .short { display: none; }
+@media (max-width: 400px) {
+  .newbtn .long { display: none; }
+  .newbtn .short { display: inline; }
+}

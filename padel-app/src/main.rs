@@ -31,6 +31,8 @@ struct Ctx {
     notice: Signal<Option<String>>,
     /// Окно с итогами уже закрыто пользователем.
     seen: Signal<bool>,
+    /// Показано окно «Начать новый турнир?».
+    confirm_new: Signal<bool>,
 }
 
 impl Ctx {
@@ -138,6 +140,7 @@ fn Icon(kind: &'static str) -> Element {
                     }
                     circle { cx: "4.6", cy: "18.4", r: "2.5", fill: "currentColor", stroke: "none" }
                 },
+                "plus" => rsx! { path { d: "M12 5v14M5 12h14" } },
                 "table" => rsx! { path { d: "M7 4h10v4a5 5 0 0 1-10 0V4Zm0 2H4v1a3 3 0 0 0 3 3m10-4h3v1a3 3 0 0 1-3 3M12 13v4m-4 3h8m-6-3h4" } },
                 _ => rsx! { path { d: "M12 3 5 6v5c0 4.4 2.9 8.3 7 10 4.1-1.7 7-5.6 7-10V6l-7-3Zm-3 9 2.2 2.2L15 10.5" } },
             }
@@ -202,7 +205,8 @@ fn App() -> Element {
     let state = use_signal(load);
     let notice = use_signal(|| None::<String>);
     let seen = use_signal(|| false);
-    let ctx = use_context_provider(|| Ctx { state, notice, seen });
+    let confirm_new = use_signal(|| false);
+    let ctx = use_context_provider(|| Ctx { state, notice, seen, confirm_new });
     let mut tab = use_signal(|| Tab::Play);
 
     let tour = ctx.state.read().clone();
@@ -220,7 +224,17 @@ fn App() -> Element {
             header { class: "top",
                 div { class: "brand",
                     span { class: "ball", aria_hidden: "true" }
-                    h1 { "Padel Draft" }
+                    h1 { "Sunday Padel" }
+                    if tour.is_some() {
+                        button {
+                            class: "newbtn",
+                            aria_label: "Начать новый турнир",
+                            onclick: move |_| { let mut c = ctx.confirm_new; c.set(true) },
+                            Icon { kind: "plus" }
+                            span { class: "long", "Новый турнир" }
+                            span { class: "short", "Новый" }
+                        }
+                    }
                 }
                 if tour.is_some() {
                     div { class: "rounds", role: "img", aria_label: "Раунд {cur} из {total}",
@@ -252,6 +266,34 @@ fn App() -> Element {
             div { class: "toast", role: "alert",
                 span { "{msg}" }
                 button { class: "toast-x", onclick: move |_| { let mut n = ctx.notice; n.set(None) }, "Закрыть" }
+            }
+        }
+
+        if *ctx.confirm_new.read() {
+            div { class: "overlay", role: "dialog", aria_modal: "true", aria_label: "Начать новый турнир",
+                div { class: "sheet",
+                    h2 { "Начать новый турнир?" }
+                    p { class: "lead", "Текущий турнир удалится с этого устройства. Если он ещё нужен, сначала скопируйте его, потом его можно загрузить на вкладке «Копия»." }
+                    if let Some(t) = tour.clone() {
+                        button { class: "quiet", onclick: move |_| copy_text(ctx, t.to_json(), "Копия скопирована."), "Скопировать копию" }
+                    }
+                    button {
+                        class: "danger",
+                        onclick: move |_| {
+                            let mut st = ctx.state;
+                            st.set(None);
+                            let mut sn = ctx.seen;
+                            sn.set(false);
+                            let mut c = ctx.confirm_new;
+                            c.set(false);
+                            let mut n = ctx.notice;
+                            n.set(None);
+                            persist(&None);
+                        },
+                        "Удалить и начать новый"
+                    }
+                    button { class: "quiet", onclick: move |_| { let mut c = ctx.confirm_new; c.set(false) }, "Отмена" }
+                }
             }
         }
 
@@ -573,6 +615,7 @@ fn Play() -> Element {
             }
             Phase::Finished => rsx! {
                 section { class: "podium inline", { podium(&standings) } }
+                button { class: "cta", onclick: move |_| { let mut c = ctx.confirm_new; c.set(true) }, "Начать новый турнир" }
                 p { class: "status", "Полная таблица и копия данных на соседних вкладках." }
             },
         }
@@ -663,7 +706,6 @@ fn Backup() -> Element {
     let json = tour.to_json();
     let json2 = json.clone();
     let mut import = use_signal(String::new);
-    let mut confirm_new = use_signal(|| false);
 
     rsx! {
         section { class: "panel",
@@ -700,27 +742,6 @@ fn Backup() -> Element {
                     }
                 },
                 "Загрузить"
-            }
-        }
-        section { class: "panel",
-            h3 { "Новый турнир" }
-            if *confirm_new.read() {
-                p { class: "lead warn", "Текущий турнир удалится с этого устройства. Сначала сделайте копию." }
-                button {
-                    class: "danger",
-                    onclick: move |_| {
-                        ctx.state.set(None);
-                        let mut sn = ctx.seen;
-                        sn.set(false);
-                        persist(&None);
-                        confirm_new.set(false);
-                        ctx.notice.set(None);
-                    },
-                    "Удалить и начать новый"
-                }
-                button { class: "quiet", onclick: move |_| confirm_new.set(false), "Отмена" }
-            } else {
-                button { class: "quiet", onclick: move |_| confirm_new.set(true), "Начать новый турнир" }
             }
         }
     }
