@@ -42,3 +42,19 @@ cd padel-app && dx serve --platform web --port 8181
 ```
 
 Сценарий «имена → турнир → счета → драфт → таблица → перезагрузка» проверен в браузере: 7 раундов, 6 драфтов, сумма очков 588, сумма разниц 0, после перезагрузки турнир на месте. Не проверено: iPhone/Safari, тёмная тема и мобильная вёрстка на реальном экране.
+
+## Android (APK)
+
+Оболочка на Tauri 2 лежит в `src-tauri/`; интерфейс тот же, что на сайте. Нужны: JDK 17, Android SDK (платформы 35–36, build-tools), NDK 27, `cargo install tauri-cli --version "^2"`.
+
+```bash
+cd padel-app && dx build --release --platform web && cd ..      # веб-интерфейс
+cd src-tauri && cargo tauri android build --apk --target aarch64 # APK для 64-битных ARM
+scripts/sign-apk.sh                                              # подпись -> dist/sunday-padel.apk
+```
+
+Ключ подписи лежит вне репозитория: `~/.android-signing/` (файл ключа и пароль). Потеряете ключ — новую версию нельзя будет поставить поверх старой.
+
+Сайт на GitHub Pages собирается с адресом `/padel-draft/`: `dx build --release --platform web --base-path padel-draft`.
+
+В WebView Android нет меню «Поделиться», поэтому картинку итогов отправляют `ShareBridge.kt` (системное меню и сохранение в галерею). Проверено на эмуляторе Android 14: заставка, турнир целиком, сохранение после перезапуска, отправка и сохранение картинки.

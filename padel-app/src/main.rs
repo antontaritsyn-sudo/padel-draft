@@ -66,6 +66,12 @@ fn share_card(ctx: Ctx, download: bool) {
         const f = window.__padelFile;
         const download = __DL__;
         if (!f) { dioxus.send("notready"); }
+        else if (window.AndroidShare) {
+            // приложение для Android: системное меню «Поделиться» и сохранение в галерею
+            const b64 = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.readAsDataURL(f); });
+            const ok = download ? window.AndroidShare.saveImage(b64, f.name) : window.AndroidShare.shareImage(b64, f.name, "Sunday Padel");
+            dioxus.send(ok ? (download ? "saved" : "shared") : "failed");
+        }
         else {
             let done = false;
             if (!download && navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -85,6 +91,8 @@ fn share_card(ctx: Ctx, download: bool) {
     spawn(async move {
         match ev.recv::<String>().await {
             Ok(r) if r == "downloaded" => ctx.set_notice("Картинка сохранена в загрузки."),
+            Ok(r) if r == "saved" => ctx.set_notice("Картинка сохранена в галерее, папка Sunday Padel."),
+            Ok(r) if r == "failed" => ctx.set_notice("Не удалось поделиться картинкой. Попробуйте ещё раз."),
             Ok(r) if r == "notready" => ctx.set_notice("Картинка ещё готовится, нажмите ещё раз через секунду."),
             Ok(_) => {}
             Err(_) => ctx.set_notice("Не удалось поделиться картинкой. Попробуйте «Скачать картинку»."),

@@ -1,5 +1,5 @@
 [workspace]
-members = ["padel-core", "padel-app"]
+members = ["padel-core", "padel-app", "src-tauri"]
 resolver = "2"
 
 [profile.release]

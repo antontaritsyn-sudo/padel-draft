@@ -2,3 +2,8 @@ target/
 .DS_Store
 CLAUDE.md
 *.log
+src-tauri/target/
+*.jks
+*.keystore
+keystore.properties
+dist/
