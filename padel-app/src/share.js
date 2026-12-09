@@ -43,12 +43,14 @@ window.__padelMakeCard = async function (p) {
   // медаль за 2 (серебро) и 3 (бронза) место
   const drawMedal = (cx, cy, size, place) => {
     const k = size / 48;
-    const cols = place === 2 ? ["#f7f9fc", "#a3b0be", "#5f7b9f", "#46566a"] : ["#f6c08e", "#b06a2c", "#8c4a1f", "#5a2f0e"];
+    const cols = place === 2 ? ["#ffffff", "#8e99a6", "#5f7b9f", "#3f4b59", "#6b7683"] : ["#f6c08e", "#b06a2c", "#8c4a1f", "#5a2f0e", "#7a4216"];
     g.save(); g.translate(cx - 20 * k, cy - 30 * k); g.scale(k, k);
     g.fillStyle = cols[2]; g.fill(new Path2D("M11 0h9l5 17h-9z"));
     g.globalAlpha = 0.8; g.fill(new Path2D("M29 0h-9l-5 17h9z")); g.globalAlpha = 1;
-    const mg = g.createLinearGradient(5, 15, 35, 45); mg.addColorStop(0, cols[0]); mg.addColorStop(1, cols[1]);
+    const mg = g.createLinearGradient(5, 15, 35, 45); mg.addColorStop(0, cols[0]); mg.addColorStop(0.55, cols[1]); mg.addColorStop(1, cols[0]);
     g.fillStyle = mg; g.beginPath(); g.arc(20, 30, 15, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = cols[4]; g.lineWidth = 1.6; g.beginPath(); g.arc(20, 30, 15, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = "#fff"; g.globalAlpha = 0.8; g.lineWidth = 2; g.lineCap = "round"; g.stroke(new Path2D("M10.5 27a10 10 0 0 1 8-9")); g.globalAlpha = 1;
     g.strokeStyle = cols[3]; g.globalAlpha = 0.35; g.lineWidth = 1.5; g.beginPath(); g.arc(20, 30, 11.5, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
     g.fillStyle = cols[3]; g.textAlign = "center"; g.font = `800 17px ${FONT}`; g.fillText(String(place), 20, 36);
     g.restore();
@@ -101,7 +103,7 @@ window.__padelMakeCard = async function (p) {
     const medal = r.place === 2 || r.place === 3;
     const rh = medal ? 92 : 78;
     if (medal) {
-      const col = r.place === 2 ? ["rgba(228,235,243,0.36)", "rgba(228,235,243,0.12)", "#cfd8e3"] : ["rgba(236,168,108,0.38)", "rgba(236,168,108,0.12)", "#d99557"];
+      const col = r.place === 2 ? ["rgba(200,206,214,0.55)", "rgba(200,206,214,0.16)", "#e8edf3"] : ["rgba(236,168,108,0.38)", "rgba(236,168,108,0.12)", "#d99557"];
       const rg = g.createLinearGradient(60, 0, 1020, 0); rg.addColorStop(0, col[0]); rg.addColorStop(1, col[1]);
       g.fillStyle = rg; rr(60, y, 960, rh, 28); g.fill();
       g.fillStyle = col[2]; rr(60, y + 14, 8, rh - 28, 4); g.fill();

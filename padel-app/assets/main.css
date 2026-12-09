@@ -430,7 +430,7 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .pod-trophy { flex: none; display: inline-flex; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28)); }
 .pod-trophy svg { width: 96px; height: 96px; }
 .pod-row { display: flex; align-items: center; gap: 12px; border-radius: 20px; padding: 8px 16px 8px 10px; font-weight: 750; }
-.pod-row.silver { background: linear-gradient(90deg, rgba(228, 235, 243, 0.34), rgba(228, 235, 243, 0.12)); box-shadow: inset 4px 0 0 #cfd8e3; }
+.pod-row.silver { background: linear-gradient(90deg, rgba(200, 206, 214, 0.52), rgba(200, 206, 214, 0.16)); box-shadow: inset 4px 0 0 #e8edf3; }
 .pod-row.bronze { background: linear-gradient(90deg, rgba(236, 168, 108, 0.36), rgba(236, 168, 108, 0.12)); box-shadow: inset 4px 0 0 #d99557; }
 .pod-medal { flex: none; display: inline-flex; }
 .pod-medal svg { width: 34px; height: 41px; }

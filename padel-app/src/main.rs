@@ -195,13 +195,13 @@ const TROPHY_SVG: &str = r##"<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2
 
 /// Медаль за 2 (серебро) или 3 (бронза) место (SVG).
 fn medal_svg(place: u32) -> String {
-    let (id, c1, c2, ribbon, ink) = if place == 2 {
-        ("silver", "#f7f9fc", "#a3b0be", "#5f7b9f", "#46566a")
+    let (id, c1, c2, ribbon, ink, rim) = if place == 2 {
+        ("silver", "#ffffff", "#8e99a6", "#5f7b9f", "#3f4b59", "#6b7683")
     } else {
-        ("bronze", "#f6c08e", "#b06a2c", "#8c4a1f", "#5a2f0e")
+        ("bronze", "#f6c08e", "#b06a2c", "#8c4a1f", "#5a2f0e", "#7a4216")
     };
     format!(
-        r##"<svg viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="{id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></linearGradient></defs><path d="M11 0h9l5 17h-9z" fill="{ribbon}"/><path d="M29 0h-9l-5 17h9z" fill="{ribbon}" opacity=".8"/><circle cx="20" cy="30" r="15" fill="url(#{id})"/><circle cx="20" cy="30" r="11.5" fill="none" stroke="{ink}" stroke-opacity=".35" stroke-width="1.5"/><text x="20" y="36" text-anchor="middle" font-size="17" font-weight="800" fill="{ink}" font-family="-apple-system, system-ui, sans-serif">{place}</text></svg>"##
+        r##"<svg viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="{id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="0.55" stop-color="{c2}"/><stop offset="1" stop-color="{c1}" stop-opacity=".85"/></linearGradient></defs><path d="M11 0h9l5 17h-9z" fill="{ribbon}"/><path d="M29 0h-9l-5 17h9z" fill="{ribbon}" opacity=".8"/><circle cx="20" cy="30" r="15" fill="url(#{id})" stroke="{rim}" stroke-width="1.6"/><circle cx="20" cy="30" r="11.5" fill="none" stroke="{ink}" stroke-opacity=".35" stroke-width="1.4"/><path d="M10.5 27a10 10 0 0 1 8-9" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/><text x="20" y="36" text-anchor="middle" font-size="17" font-weight="800" fill="{ink}" font-family="-apple-system, system-ui, sans-serif">{place}</text></svg>"##
     )
 }
 
