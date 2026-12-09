@@ -417,3 +417,9 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .bm.head { height: 24px; }
 .top .brandrow { margin-top: -2px; }
 .app > .brandrow { justify-content: center; }
+
+/* ---------- правка сохранённого счёта, настройка очков ---------- */
+.match-actions { display: flex; align-items: center; gap: 8px; }
+.editbtn { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid var(--outline); background: transparent; font-weight: 700; font-size: 14px; }
+.editbtn:active { background: var(--surface-2); }
+.linkbtn { align-self: flex-start; background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 14px; text-decoration: underline; min-height: 44px; padding: 0 4px; }

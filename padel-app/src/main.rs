@@ -23,6 +23,23 @@ fn persist(t: &Option<Tournament>) -> bool {
     }
 }
 
+const KEY_POINTS: &str = "padel.show_points.v1";
+
+fn load_show_points() -> bool {
+    storage().and_then(|s| s.get_item(KEY_POINTS).ok().flatten()).as_deref() == Some("1")
+}
+
+fn save_show_points(v: bool) {
+    if let Some(s) = storage() {
+        let _ = s.set_item(KEY_POINTS, if v { "1" } else { "0" });
+    }
+}
+
+/// Ключ «где мы в турнире»: раунд и идёт ли выбор напарников. При смене страница прокручивается вверх.
+fn view_key(t: &Tournament) -> (u32, bool) {
+    (t.rounds().len() as u32, matches!(t.phase(), Phase::Drafting { .. }))
+}
+
 // ---------- общий контекст ----------
 
 #[derive(Clone, Copy)]
@@ -33,6 +50,8 @@ struct Ctx {
     seen: Signal<bool>,
     /// Показано окно «Начать новый турнир?».
     confirm_new: Signal<bool>,
+    /// Показывать очки игроков на вкладке «Игра» (по умолчанию скрыты).
+    show_points: Signal<bool>,
 }
 
 impl Ctx {
@@ -326,7 +345,8 @@ fn App() -> Element {
     let notice = use_signal(|| None::<String>);
     let seen = use_signal(|| false);
     let confirm_new = use_signal(|| false);
-    let ctx = use_context_provider(|| Ctx { state, notice, seen, confirm_new });
+    let show_points = use_signal(load_show_points);
+    let ctx = use_context_provider(|| Ctx { state, notice, seen, confirm_new, show_points });
     let mut tab = use_signal(|| Tab::Play);
     let splash = use_signal(|| true);
 
@@ -540,17 +560,16 @@ fn pair_of(t: &Tournament, p: [PlayerId; 2]) -> Pair {
 #[component]
 fn MatchCard(round: u32, court: u8, a: Pair, b: Pair, score: Option<[u32; 2]>, n: u32, locked: bool) -> Element {
     let ctx = use_context::<Ctx>();
-    let mut av = use_signal(|| score.map(|s| s[0]).unwrap_or(n / 2));
+    let start = score.map(|s| s[0]).unwrap_or(n / 2);
+    let mut av = use_signal(|| start);
+    let mut editing = use_signal(|| false);
     let cur = *av.read();
     let bv = n - cur;
-    let saved = score == Some([cur, bv]);
-    let label = if saved {
-        "Счёт сохранён"
-    } else if score.is_some() {
-        "Обновить счёт"
-    } else {
-        "Сохранить счёт"
-    };
+    let has_score = score.is_some();
+    let unchanged = score == Some([cur, bv]);
+    let is_editing = *editing.read();
+    // Сохранённый счёт заблокирован; править его можно только кнопкой «Изменить».
+    let frozen = locked || (has_score && !is_editing);
     let (a_win, b_win) = match score {
         Some([x, y]) => (x > y, y > x),
         None => (false, false),
@@ -562,12 +581,28 @@ fn MatchCard(round: u32, court: u8, a: Pair, b: Pair, score: Option<[u32; 2]>, n
         section { class: "match",
             div { class: "match-head",
                 h3 { "Корт {court}" }
-                if saved {
-                    span { class: "tag ok", "Сохранено" }
-                } else if locked {
-                    span { class: "tag", "Закрыт" }
-                } else {
-                    span { class: "tag warn", "Не сохранено" }
+                div { class: "match-actions",
+                    if !has_score {
+                        span { class: "tag warn", "Не сохранено" }
+                    } else if is_editing && !unchanged {
+                        span { class: "tag warn", "Изменено" }
+                    } else {
+                        span { class: "tag ok", "Сохранено" }
+                    }
+                    if has_score && !locked {
+                        if is_editing {
+                            button {
+                                class: "editbtn",
+                                onclick: move |_| {
+                                    av.set(start);
+                                    editing.set(false);
+                                },
+                                "Отмена"
+                            }
+                        } else {
+                            button { class: "editbtn", onclick: move |_| editing.set(true), "Изменить" }
+                        }
+                    }
                 }
             }
 
@@ -575,7 +610,7 @@ fn MatchCard(round: u32, court: u8, a: Pair, b: Pair, score: Option<[u32; 2]>, n
                 div { class: "netline", aria_hidden: "true" }
                 button {
                     class: if a_win { "half win" } else { "half" },
-                    disabled: locked || cur >= n,
+                    disabled: frozen || cur >= n,
                     aria_label: "{a_label}",
                     onclick: move |_| av += 1,
                     div { class: "duo",
@@ -589,7 +624,7 @@ fn MatchCard(round: u32, court: u8, a: Pair, b: Pair, score: Option<[u32; 2]>, n
                 }
                 button {
                     class: if b_win { "half win" } else { "half" },
-                    disabled: locked || cur == 0,
+                    disabled: frozen || cur == 0,
                     aria_label: "{b_label}",
                     onclick: move |_| av -= 1,
                     div { class: "duo",
@@ -603,7 +638,7 @@ fn MatchCard(round: u32, court: u8, a: Pair, b: Pair, score: Option<[u32; 2]>, n
                 }
             }
 
-            if !locked {
+            if !frozen {
                 div { class: "slide",
                     span { class: "slide-n", "0" }
                     input {
@@ -623,12 +658,13 @@ fn MatchCard(round: u32, court: u8, a: Pair, b: Pair, score: Option<[u32; 2]>, n
                 p { class: "tip", "Нажмите на половину корта, чтобы отдать очко этой паре, или двигайте ползунок." }
                 button {
                     class: "cta",
-                    disabled: saved,
+                    disabled: has_score && unchanged,
                     onclick: move |_| {
                         let v = *av.read();
+                        editing.set(false);
                         ctx.act(move |t| t.set_score(round, court, v, n - v));
                     },
-                    "{label}"
+                    if has_score { "Обновить счёт" } else { "Сохранить счёт" }
                 }
             }
         }
@@ -645,6 +681,19 @@ fn Play() -> Element {
     let drafted = tour.picks().iter().any(|p| p.round == round.number);
     let standings = tour.standings();
     let points_of = |id: PlayerId| standings.iter().find(|s| s.player == id).map(|s| s.points).unwrap_or(0);
+    let show_pts = *ctx.show_points.read();
+
+    // Когда счёт на всех кортах сохранён (начался выбор) или раунд сменился — прокручиваем страницу вверх.
+    let mut last_key = use_signal(|| view_key(&tour));
+    use_effect(move || {
+        let key = ctx.state.read().as_ref().map(view_key);
+        if let Some(k) = key {
+            if k != *last_key.peek() {
+                last_key.set(k);
+                let _ = document::eval("window.scrollTo({ top: 0, behavior: 'smooth' });");
+            }
+        }
+    });
 
     let cards: Vec<(u8, Pair, Pair, Option<[u32; 2]>)> = round
         .matches
@@ -680,7 +729,9 @@ fn Play() -> Element {
                                 li { key: "{c}", class: if c == chooser { "q now" } else { "q" },
                                     span { class: "q-n", "{i + 1}" }
                                     span { "{tour.name(c)}" }
-                                    span { class: "q-pts", "{points_of(c)}" }
+                                    if show_pts {
+                                        span { class: "q-pts", "{points_of(c)}" }
+                                    }
                                 }
                             }
                         }
@@ -698,9 +749,21 @@ fn Play() -> Element {
                                     class: "tile",
                                     onclick: move |_| ctx.act(move |t| t.pick(chooser, c)),
                                     span { class: "tile-name", "{tour.name(c)}" }
-                                    span { class: "tile-pts", "{points_of(c)} очков" }
+                                    if show_pts {
+                                        span { class: "tile-pts", "{points_of(c)} очков" }
+                                    }
                                 }
                             }
+                        }
+                        button {
+                            class: "linkbtn",
+                            onclick: move |_| {
+                                let v = !*ctx.show_points.read();
+                                let mut sp = ctx.show_points;
+                                sp.set(v);
+                                save_show_points(v);
+                            },
+                            if show_pts { "Скрыть очки игроков" } else { "Показать очки игроков" }
                         }
                     }
                 }
