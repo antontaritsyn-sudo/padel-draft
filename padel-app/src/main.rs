@@ -177,6 +177,26 @@ fn podium(rows: &[Standing]) -> Element {
     }
 }
 
+/// Итоги игрока по раундам: победа, поражение или ещё не сыграно.
+fn form_of(t: &Tournament, id: PlayerId) -> Vec<Option<bool>> {
+    let mut out: Vec<Option<bool>> = t
+        .rounds()
+        .iter()
+        .map(|r| {
+            r.matches.iter().find_map(|m| {
+                let in_a = m.a.contains(&id);
+                let in_b = m.b.contains(&id);
+                if !in_a && !in_b {
+                    return None;
+                }
+                m.score.map(|[x, y]| (in_a && x > y) || (in_b && y > x))
+            })
+        })
+        .collect();
+    out.resize(t.settings().rounds as usize, None);
+    out
+}
+
 /// «из 1 матча», «из 2 матчей».
 fn matches_word(n: u32) -> &'static str {
     if n == 1 { "матча" } else { "матчей" }
@@ -459,7 +479,6 @@ fn MatchCard(round: u32, court: u8, a: Pair, b: Pair, score: Option<[u32; 2]>, n
                     div { class: "duo",
                         for (id , name) in a.iter().cloned() {
                             div { class: "who-row", key: "{id}",
-                                Avatar { id, name: name.clone(), small: true }
                                 span { class: "who-name", "{name}" }
                             }
                         }
@@ -474,7 +493,6 @@ fn MatchCard(round: u32, court: u8, a: Pair, b: Pair, score: Option<[u32; 2]>, n
                     div { class: "duo",
                         for (id , name) in b.iter().cloned() {
                             div { class: "who-row", key: "{id}",
-                                Avatar { id, name: name.clone(), small: true }
                                 span { class: "who-name", "{name}" }
                             }
                         }
@@ -628,7 +646,6 @@ fn TableView() -> Element {
     let Some(tour) = ctx.state.read().clone() else { return rsx! {} };
     let rows = tour.standings();
     let text = tour.standings_text();
-    let top = rows.first().map(|r| r.points).unwrap_or(1).max(1);
 
     rsx! {
         section { class: "panel flush",
@@ -646,7 +663,11 @@ fn TableView() -> Element {
                                     span { class: if r.diff > 0 { "diff up" } else if r.diff < 0 { "diff down" } else { "diff" }, " ({fmt_diff(r.diff)})" }
                                 }
                             }
-                            div { class: "bar", span { class: "bar-in", style: "width: {r.points * 100 / top}%" } }
+                            div { class: "pips", role: "img", aria_label: "Результаты по раундам",
+                                for (i , res) in form_of(&tour, r.player).into_iter().enumerate() {
+                                    span { key: "{i}", class: match res { Some(true) => "pip win", Some(false) => "pip loss", None => "pip" } }
+                                }
+                            }
                             span { class: "row-meta", "выиграно {r.wins} из {r.played} {matches_word(r.played)}" }
                         }
                     }
@@ -664,7 +685,11 @@ fn TableView() -> Element {
                         div { class: "res", key: "{m.court}",
                             span { class: "res-c", "Корт {m.court}" }
                             span { class: if x > y { "res-t win" } else { "res-t" }, "{tour.name(m.a[0])} и {tour.name(m.a[1])}" }
-                            b { class: "res-s", "{x}:{y}" }
+                            span { class: "res-s",
+                                span { class: if x > y { "sw" } else { "sl" }, "{x}" }
+                                span { class: "sl", ":" }
+                                span { class: if y > x { "sw" } else { "sl" }, "{y}" }
+                            }
                             span { class: if y > x { "res-t win r" } else { "res-t r" }, "{tour.name(m.b[0])} и {tour.name(m.b[1])}" }
                         }
                     }
