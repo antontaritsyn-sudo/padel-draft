@@ -40,6 +40,56 @@ fn view_key(t: &Tournament) -> (u32, bool) {
     (t.rounds().len() as u32, matches!(t.phase(), Phase::Drafting { .. }))
 }
 
+/// Скрипт, который рисует картинку с итогами (src/share.js).
+const SHARE_JS: &str = include_str!("share.js");
+
+/// Данные для картинки: места, очки, победы и адреса логотипов.
+fn share_payload(t: &Tournament) -> String {
+    let rows: Vec<serde_json::Value> = t
+        .standings()
+        .iter()
+        .map(|r| serde_json::json!({ "place": r.place, "name": r.name, "points": r.points, "wins": r.wins, "played": r.played }))
+        .collect();
+    #[cfg(feature = "brands")]
+    let logos: Vec<String> = vec![brand::NOX.to_string(), brand::BABOLAT.to_string(), brand::ADIDAS.to_string(), brand::HEAD.to_string()];
+    #[cfg(not(feature = "brands"))]
+    let logos: Vec<String> = Vec::new();
+    serde_json::json!({ "rows": rows, "logos": logos }).to_string()
+}
+
+/// Поделиться картинкой с итогами (меню «Поделиться» телефона) или скачать её.
+fn share_card(ctx: Ctx, download: bool) {
+    // Вызываем сразу в обработчике нажатия: телефон разрешает «Поделиться» только из жеста пользователя.
+    let js = r#"
+        const f = window.__padelFile;
+        const download = __DL__;
+        if (!f) { dioxus.send("notready"); }
+        else {
+            let done = false;
+            if (!download && navigator.canShare && navigator.canShare({ files: [f] })) {
+                try { await navigator.share({ files: [f], title: "Sunday Padel" }); dioxus.send("shared"); done = true; }
+                catch (e) { if (e && e.name === "AbortError") { dioxus.send("cancelled"); done = true; } }
+            }
+            if (!done) {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(f); a.download = f.name;
+                document.body.appendChild(a); a.click(); a.remove();
+                dioxus.send("downloaded");
+            }
+        }
+    "#
+    .replace("__DL__", if download { "true" } else { "false" });
+    let mut ev = document::eval(&js);
+    spawn(async move {
+        match ev.recv::<String>().await {
+            Ok(r) if r == "downloaded" => ctx.set_notice("Картинка сохранена в загрузки."),
+            Ok(r) if r == "notready" => ctx.set_notice("Картинка ещё готовится, нажмите ещё раз через секунду."),
+            Ok(_) => {}
+            Err(_) => ctx.set_notice("Не удалось поделиться картинкой. Попробуйте «Скачать картинку»."),
+        }
+    });
+}
+
 // ---------- общий контекст ----------
 
 #[derive(Clone, Copy)]
@@ -349,6 +399,16 @@ fn App() -> Element {
     let ctx = use_context_provider(|| Ctx { state, notice, seen, confirm_new, show_points });
     let mut tab = use_signal(|| Tab::Play);
     let splash = use_signal(|| true);
+
+    // Когда турнир закончен, заранее рисуем картинку с итогами.
+    use_effect(move || {
+        let st = ctx.state.read().clone();
+        if let Some(t) = st {
+            if matches!(t.phase(), Phase::Finished) {
+                let _ = document::eval(&format!("{SHARE_JS}\nawait window.__padelMakeCard({});", share_payload(&t)));
+            }
+        }
+    });
 
     let tour = ctx.state.read().clone();
     let (cur, total, finished) = match &tour {
@@ -770,7 +830,8 @@ fn Play() -> Element {
             }
             Phase::Finished => rsx! {
                 section { class: "podium inline", { podium(&standings) } }
-                button { class: "cta", onclick: move |_| { let mut c = ctx.confirm_new; c.set(true) }, "Начать новый турнир" }
+                button { class: "cta", onclick: move |_| share_card(ctx, false), "Поделиться результатами" }
+                button { class: "quiet", onclick: move |_| { let mut c = ctx.confirm_new; c.set(true) }, "Начать новый турнир" }
                 p { class: "status", "Полная таблица и копия данных на соседних вкладках." }
             },
         }
@@ -778,7 +839,8 @@ fn Play() -> Element {
         if matches!(phase, Phase::Finished) && !*ctx.seen.read() {
             div { class: "overlay", role: "dialog", aria_modal: "true", aria_label: "Итоги турнира",
                 div { class: "podium", { podium(&standings) }
-                    button { class: "cta", onclick: move |_| { let mut sn = ctx.seen; sn.set(true) }, "Закрыть" }
+                    button { class: "cta", onclick: move |_| share_card(ctx, false), "Поделиться результатами" }
+                    button { class: "quiet light", onclick: move |_| { let mut sn = ctx.seen; sn.set(true) }, "Закрыть" }
                 }
             }
         }
@@ -806,9 +868,22 @@ fn TableView() -> Element {
     let Some(tour) = ctx.state.read().clone() else { return rsx! {} };
     let rows = tour.standings();
     let text = tour.standings_text();
+    let finished = matches!(tour.phase(), Phase::Finished);
+    // предпросмотр: подставляем готовую картинку, когда блок уже на экране
+    use_effect(move || {
+        let _ = document::eval("for (let i = 0; i < 25; i++) { const el = document.getElementById('share-preview'); if (el && window.__padelUrl) { el.src = window.__padelUrl; break; } await new Promise(r => setTimeout(r, 150)); }");
+    });
 
     rsx! {
         Powered { label: true }
+        if finished {
+            section { class: "panel",
+                h3 { "Результаты картинкой" }
+                img { id: "share-preview", class: "share-preview", alt: "Картинка с итогами турнира" }
+                button { class: "cta", onclick: move |_| share_card(ctx, false), "Поделиться" }
+                button { class: "quiet", onclick: move |_| share_card(ctx, true), "Скачать картинку" }
+            }
+        }
         section { class: "panel flush",
             h2 { class: "pad", "Таблица" }
             ol { class: "board",

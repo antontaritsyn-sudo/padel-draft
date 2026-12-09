@@ -423,3 +423,8 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .editbtn { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid var(--outline); background: transparent; font-weight: 700; font-size: 14px; }
 .editbtn:active { background: var(--surface-2); }
 .linkbtn { align-self: flex-start; background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 14px; text-decoration: underline; min-height: 44px; padding: 0 4px; }
+
+/* ---------- картинка с итогами ---------- */
+.share-preview { width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--outline); display: block; background: var(--surface-2); aspect-ratio: 1080 / 1350; }
+.quiet.light { color: #fff; border-color: rgba(255, 255, 255, 0.55); }
+.quiet.light:active { background: rgba(255, 255, 255, 0.15); }
