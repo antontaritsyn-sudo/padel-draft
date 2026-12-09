@@ -177,6 +177,11 @@ fn podium(rows: &[Standing]) -> Element {
     }
 }
 
+/// «из 1 матча», «из 2 матчей».
+fn matches_word(n: u32) -> &'static str {
+    if n == 1 { "матча" } else { "матчей" }
+}
+
 /// Разница очков со знаком: +12, −5, 0.
 fn fmt_diff(d: i32) -> String {
     match d {
@@ -642,7 +647,7 @@ fn TableView() -> Element {
                                 }
                             }
                             div { class: "bar", span { class: "bar-in", style: "width: {r.points * 100 / top}%" } }
-                            span { class: "row-meta", "выиграно {r.wins} из {r.played} матчей" }
+                            span { class: "row-meta", "выиграно {r.wins} из {r.played} {matches_word(r.played)}" }
                         }
                     }
                 }
