@@ -174,8 +174,7 @@ fn matches_word(n: u32) -> &'static str {
     if n == 1 { "матча" } else { "матчей" }
 }
 
-/// Иконка вкладки «Игра»: ракетка для падела (обычная сборка).
-#[cfg(not(feature = "brands"))]
+/// Иконка вкладки «Игра»: ракетка для падела и рядом мяч.
 fn play_icon() -> Element {
     rsx! {
         svg {
@@ -200,14 +199,9 @@ fn play_icon() -> Element {
                 circle { cx: "10.5", cy: "11.9", r: "0.85", fill: "currentColor", stroke: "none" }
                 circle { cx: "13.5", cy: "11.9", r: "0.85", fill: "currentColor", stroke: "none" }
             }
+            circle { cx: "20.4", cy: "19.6", r: "2.2", fill: "currentColor", stroke: "none" }
         }
     }
-}
-
-/// Иконка вкладки «Игра» в сборке с логотипами: три полосы, окрашиваются цветом темы.
-#[cfg(feature = "brands")]
-fn play_icon() -> Element {
-    rsx! { span { class: "logo-mask", style: "--m: url({brand::ADIDAS})", aria_hidden: "true" } }
 }
 
 /// Логотипы брендов подключаются только функцией `brands`: файлы лежат в `brand/` и в git не попадают.
@@ -220,25 +214,38 @@ mod brand {
     pub const HEAD: Asset = asset!("/brand/head.png");
 }
 
-/// Строка «powered by» с логотипами; `only` оставляет один бренд (nox, babolat, adidas, head).
-/// `splash` показывает логотипы без плашек (для стартового экрана).
+/// «powered by» с логотипами. `splash` — белые логотипы для стартового экрана,
+/// иначе спокойные однотонные; `label` добавляет надпись «powered by».
 #[component]
-fn Powered(#[props(default)] only: &'static str, #[props(default)] splash: bool) -> Element {
+fn Powered(#[props(default)] splash: bool, #[props(default)] label: bool) -> Element {
     #[cfg(feature = "brands")]
     {
-        let all = [("nox", brand::NOX, "NOX"), ("babolat", brand::BABOLAT, "Babolat"), ("adidas", brand::ADIDAS, "Adidas"), ("head", brand::HEAD, "HEAD")];
-        rsx! {
-            div { class: if splash { "powered splash-logos" } else { "powered" },
-                span { class: "powered-l", "powered by" }
-                div { class: "brandchips",
-                    for (key , src , alt) in all {
-                        if only.is_empty() || only == key {
-                            if splash {
-                                img { key: "{key}", class: "{key}", src: "{src}", alt: "{alt}" }
-                            } else {
-                                span { class: "brandchip", key: "{key}", img { src: "{src}", alt: "{alt}" } }
-                            }
+        // (ключ, файл, подпись, отношение ширины к высоте)
+        let all = [
+            ("nox", brand::NOX, "NOX", 3.41),
+            ("babolat", brand::BABOLAT, "Babolat", 4.04),
+            ("adidas", brand::ADIDAS, "Adidas", 1.57),
+            ("head", brand::HEAD, "HEAD", 1.23),
+        ];
+        if splash {
+            rsx! {
+                div { class: "powered splash-logos",
+                    span { class: "powered-l", "powered by" }
+                    div { class: "brandchips",
+                        for (key , src , alt , _r) in all {
+                            img { key: "{key}", class: "{key}", src: "{src}", alt: "{alt}" }
                         }
+                    }
+                }
+            }
+        } else {
+            rsx! {
+                div { class: "brandrow", role: "group", aria_label: "Партнёры",
+                    if label {
+                        span { class: "powered-l", "powered by" }
+                    }
+                    for (key , src , alt , ratio) in all {
+                        span { key: "{key}", class: "bm {key}", role: "img", aria_label: "{alt}", style: "--m: url({src}); --r: {ratio}" }
                     }
                 }
             }
@@ -246,7 +253,7 @@ fn Powered(#[props(default)] only: &'static str, #[props(default)] splash: bool)
     }
     #[cfg(not(feature = "brands"))]
     {
-        let _ = (only, splash);
+        let _ = (splash, label);
         rsx! {}
     }
 }
@@ -349,6 +356,9 @@ fn App() -> Element {
                             span { class: "short", "Новый" }
                         }
                     }
+                }
+                if tour.is_none() || *tab.read() == Tab::Play {
+                    Powered {}
                 }
                 if tour.is_some() {
                     div { class: "rounds", role: "img", aria_label: "Раунд {cur} из {total}",
@@ -735,6 +745,7 @@ fn TableView() -> Element {
     let text = tour.standings_text();
 
     rsx! {
+        Powered { label: true }
         section { class: "panel flush",
             h2 { class: "pad", "Таблица" }
             ol { class: "board",
@@ -781,7 +792,6 @@ fn TableView() -> Element {
                 }
             }
         }
-        Powered { only: "nox" }
     }
 }
 
@@ -832,6 +842,5 @@ fn Backup() -> Element {
                 "Загрузить"
             }
         }
-        Powered { only: "babolat" }
     }
 }
