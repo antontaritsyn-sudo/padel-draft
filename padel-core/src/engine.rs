@@ -561,3 +561,16 @@ impl Tournament {
         out
     }
 }
+
+/// Медальный ярус для каждой строки таблицы: 1 — золото, 2 — серебро, 3 — бронза, 0 — без медали.
+/// Ярусы идут по различным местам: если серебро разделили двое, бронза всё равно достаётся следующим.
+pub fn medal_tiers(rows: &[Standing]) -> Vec<u8> {
+    let mut places: Vec<u32> = rows.iter().map(|r| r.place).collect();
+    places.dedup();
+    rows.iter()
+        .map(|r| match places.iter().position(|&p| p == r.place) {
+            Some(i) if i < 3 => i as u8 + 1,
+            _ => 0,
+        })
+        .collect()
+}

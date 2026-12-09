@@ -338,3 +338,22 @@ fn all_configurations_play_to_the_end() {
     }
     assert_eq!(combos, 6 * 12 * 2 * 25);
 }
+
+fn row(place: u32) -> Standing {
+    Standing { player: 0, name: String::new(), points: 0, diff: 0, wins: 0, played: 0, place }
+}
+
+#[test]
+fn medal_tiers_always_give_gold_silver_bronze() {
+    let tiers = |places: &[u32]| medal_tiers(&places.iter().map(|&p| row(p)).collect::<Vec<_>>());
+    // обычный случай
+    assert_eq!(tiers(&[1, 2, 3, 4, 5, 6, 7, 8]), vec![1, 2, 3, 0, 0, 0, 0, 0]);
+    // серебро разделили двое: бронза всё равно у следующего места
+    assert_eq!(tiers(&[1, 2, 2, 4, 5, 6, 7, 8]), vec![1, 2, 2, 3, 0, 0, 0, 0]);
+    // два победителя: серебро и бронза следующим местам
+    assert_eq!(tiers(&[1, 1, 3, 4, 5, 6, 7, 8]), vec![1, 1, 2, 3, 0, 0, 0, 0]);
+    // бронзу разделили двое
+    assert_eq!(tiers(&[1, 2, 3, 3, 5, 6, 7, 8]), vec![1, 2, 3, 3, 0, 0, 0, 0]);
+    // все равны
+    assert_eq!(tiers(&[1; 8]), vec![1; 8]);
+}

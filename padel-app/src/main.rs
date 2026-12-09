@@ -45,10 +45,12 @@ const SHARE_JS: &str = include_str!("share.js");
 
 /// Данные для картинки: места, очки, победы и адреса логотипов.
 fn share_payload(t: &Tournament) -> String {
-    let rows: Vec<serde_json::Value> = t
-        .standings()
+    let standings = t.standings();
+    let tiers = medal_tiers(&standings);
+    let rows: Vec<serde_json::Value> = standings
         .iter()
-        .map(|r| serde_json::json!({ "place": r.place, "name": r.name, "points": r.points, "wins": r.wins, "played": r.played }))
+        .zip(&tiers)
+        .map(|(r, tier)| serde_json::json!({ "place": r.place, "tier": tier, "name": r.name, "points": r.points, "wins": r.wins, "played": r.played }))
         .collect();
     #[cfg(feature = "brands")]
     let logos: Vec<String> = vec![brand::NOX.to_string(), brand::BABOLAT.to_string(), brand::ADIDAS.to_string(), brand::HEAD.to_string()];
@@ -205,10 +207,11 @@ fn medal_svg(place: u32) -> String {
     )
 }
 
-/// Итоги: победитель с кубком и 2–3 места с медалями (при равенстве мест показываем всех).
+/// Итоги: победитель с кубком и серебряная и бронзовая медали (при равенстве мест показываем всех).
 fn podium(rows: &[Standing]) -> Element {
-    let winners: Vec<&Standing> = rows.iter().filter(|r| r.place == 1).collect();
-    let others: Vec<&Standing> = rows.iter().filter(|r| r.place == 2 || r.place == 3).collect();
+    let tiers = medal_tiers(rows);
+    let winners: Vec<&Standing> = rows.iter().zip(&tiers).filter(|(_, &t)| t == 1).map(|(r, _)| r).collect();
+    let medals: Vec<(u8, &Standing)> = rows.iter().zip(&tiers).filter(|(_, &t)| t == 2 || t == 3).map(|(r, &t)| (t, r)).collect();
     let title = if winners.len() > 1 { "Победители" } else { "Победитель" };
     rsx! {
         div { class: "pod-head", span { "{title}" } }
@@ -223,9 +226,9 @@ fn podium(rows: &[Standing]) -> Element {
             }
             span { class: "pod-trophy", dangerous_inner_html: TROPHY_SVG }
         }
-        for r in others {
-            div { class: if r.place == 2 { "pod-row silver" } else { "pod-row bronze" }, key: "{r.player}",
-                span { class: "pod-medal", dangerous_inner_html: medal_svg(r.place) }
+        for (tier , r) in medals {
+            div { class: if tier == 2 { "pod-row silver" } else { "pod-row bronze" }, key: "{r.player}",
+                span { class: "pod-medal", dangerous_inner_html: medal_svg(tier as u32) }
                 span { class: "pod-rname", "{r.name}" }
                 span { class: "pod-sum", "{r.points}" }
             }

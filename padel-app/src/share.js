@@ -81,8 +81,8 @@ window.__padelMakeCard = async function (p) {
 
   // победитель (при равенстве — все первые места)
   const rows = p.rows;
-  const winners = rows.filter((r) => r.place === 1);
-  const rest = rows.filter((r) => r.place !== 1);
+  const winners = rows.filter((r) => r.tier === 1);
+  const rest = rows.filter((r) => r.tier !== 1);
   const wy = 236, wh = 300;
   const wg = g.createLinearGradient(60, wy, 1020, wy + wh);
   wg.addColorStop(0, "#1fb56a"); wg.addColorStop(1, "#0a7142");
@@ -100,14 +100,14 @@ window.__padelMakeCard = async function (p) {
   // остальные места: 2 и 3 с серебряной и бронзовой медалью, остальные обычные
   let y = wy + wh + 28;
   for (const r of rest) {
-    const medal = r.place === 2 || r.place === 3;
+    const medal = r.tier === 2 || r.tier === 3;
     const rh = medal ? 92 : 78;
     if (medal) {
-      const col = r.place === 2 ? ["rgba(200,206,214,0.55)", "rgba(200,206,214,0.16)", "#e8edf3"] : ["rgba(236,168,108,0.38)", "rgba(236,168,108,0.12)", "#d99557"];
+      const col = r.tier === 2 ? ["rgba(200,206,214,0.55)", "rgba(200,206,214,0.16)", "#e8edf3"] : ["rgba(236,168,108,0.38)", "rgba(236,168,108,0.12)", "#d99557"];
       const rg = g.createLinearGradient(60, 0, 1020, 0); rg.addColorStop(0, col[0]); rg.addColorStop(1, col[1]);
       g.fillStyle = rg; rr(60, y, 960, rh, 28); g.fill();
       g.fillStyle = col[2]; rr(60, y + 14, 8, rh - 28, 4); g.fill();
-      drawMedal(118, y + rh / 2 + 5, 72, r.place);
+      drawMedal(118, y + rh / 2 + 5, 72, r.tier);
     } else {
       g.fillStyle = "rgba(255,255,255,0.14)"; rr(60, y, 960, rh, 28); g.fill();
       g.fillStyle = "rgba(255,255,255,0.7)"; g.textAlign = "center"; g.font = `800 40px ${FONT}`;
