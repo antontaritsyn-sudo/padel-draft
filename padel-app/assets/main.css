@@ -272,9 +272,9 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 /* ---------- таблица ---------- */
 .board { display: flex; flex-direction: column; }
 .row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--outline); }
-.row.lead { background: color-mix(in srgb, var(--ball) 30%, transparent); }
+.row.top1 { background: color-mix(in srgb, var(--ball) 30%, transparent); }
 .place { width: 22px; text-align: center; font-weight: 850; font-size: 18px; color: var(--muted); }
-.row.lead .place { color: var(--text); }
+.row.top1 .place { color: var(--text); }
 .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .row-name { font-weight: 800; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

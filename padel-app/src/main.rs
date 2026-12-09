@@ -559,7 +559,7 @@ fn TableView() -> Element {
             h2 { class: "pad", "Таблица" }
             ol { class: "board",
                 for r in rows {
-                    li { key: "{r.player}", class: if r.place == 1 { "row lead" } else { "row" },
+                    li { key: "{r.player}", class: if r.place == 1 { "row top1" } else { "row" },
                         span { class: "place", "{r.place}" }
                         Avatar { id: r.player, name: r.name.clone() }
                         div { class: "row-main",
