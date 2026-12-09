@@ -556,8 +556,7 @@ impl Tournament {
     pub fn standings_text(&self) -> String {
         let mut out = String::from("Итоговая таблица\n");
         for r in self.standings() {
-            let sign = if r.diff > 0 { "+" } else { "" };
-            out.push_str(&format!("{}. {} — {} ({}{})\n", r.place, r.name, r.points, sign, r.diff));
+            out.push_str(&format!("{}. {} — {}\n", r.place, r.name, r.points));
         }
         out
     }

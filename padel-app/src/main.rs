@@ -162,7 +162,7 @@ fn podium(rows: &[Standing]) -> Element {
                 Avatar { id: w.player, name: w.name.clone() }
                 div {
                     div { class: "pod-name", "{w.name}" }
-                    div { class: "pod-pts", "{w.points} очков ({fmt_diff(w.diff)})" }
+                    div { class: "pod-pts", "{w.points} очков" }
                 }
             }
         }
@@ -171,7 +171,7 @@ fn podium(rows: &[Standing]) -> Element {
                 span { class: "pod-place", "{r.place} место" }
                 Avatar { id: r.player, name: r.name.clone(), small: true }
                 span { "{r.name}" }
-                span { class: "pod-sum", "{r.points} ({fmt_diff(r.diff)})" }
+                span { class: "pod-sum", "{r.points}" }
             }
         }
     }
@@ -200,15 +200,6 @@ fn form_of(t: &Tournament, id: PlayerId) -> Vec<Option<bool>> {
 /// «из 1 матча», «из 2 матчей».
 fn matches_word(n: u32) -> &'static str {
     if n == 1 { "матча" } else { "матчей" }
-}
-
-/// Разница очков со знаком: +12, −5, 0.
-fn fmt_diff(d: i32) -> String {
-    match d {
-        0 => "0".to_string(),
-        d if d > 0 => format!("+{d}"),
-        d => format!("−{}", -d),
-    }
 }
 
 // ---------- приложение ----------
@@ -660,7 +651,6 @@ fn TableView() -> Element {
                                 span { class: "row-name", "{r.name}" }
                                 span { class: "row-pts",
                                     "{r.points}"
-                                    span { class: if r.diff > 0 { "diff up" } else if r.diff < 0 { "diff down" } else { "diff" }, " ({fmt_diff(r.diff)})" }
                                 }
                             }
                             div { class: "pips", role: "img", aria_label: "Результаты по раундам",

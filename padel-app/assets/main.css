@@ -277,7 +277,6 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .row-name { font-weight: 800; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-pts { font-weight: 900; font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.diff { font-size: 15px; font-weight: 750; color: var(--muted); }
 
 .pips { display: flex; gap: 6px; }
 .pip { width: 12px; height: 12px; border-radius: 50%; background: var(--surface-2); box-sizing: border-box; }
