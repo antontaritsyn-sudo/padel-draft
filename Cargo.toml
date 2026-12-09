@@ -1,0 +1,8 @@
+[workspace]
+members = ["padel-core", "padel-app"]
+resolver = "2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1

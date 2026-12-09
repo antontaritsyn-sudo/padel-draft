@@ -1,0 +1,10 @@
+[application]
+name = "padel-app"
+public_dir = "public"
+
+[web.app]
+title = "Padel Draft"
+base_path = "padel-draft"
+
+[web.watcher]
+index_on_404 = true

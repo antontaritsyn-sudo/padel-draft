@@ -1,0 +1,18 @@
+{
+  "name": "Padel Draft",
+  "short_name": "Padel Draft",
+  "description": "Турнир по паделу: драфт напарников, счёт и таблица. Работает без интернета.",
+  "lang": "ru",
+  "start_url": "./",
+  "id": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#2457c5",
+  "background_color": "#edf2fa",
+  "icons": [
+    { "src": "icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}
