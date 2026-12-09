@@ -372,6 +372,8 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .splash-go { margin-top: 26px; width: min(300px, 80vw); }
 .splash h1 { font-size: 40px; font-weight: 900; letter-spacing: -0.02em; }
 .splash-sub { color: rgba(255, 255, 255, 0.78); font-size: 17px; font-weight: 600; }
+.ball-wrap { position: relative; width: 92px; height: 92px; }
+.ball-wrap .ball { display: block; }
 .ball.big { width: 92px; height: 92px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3); animation: drop 0.9s ease-out; }
 .ball.big::before, .ball.big::after { border-width: 3px; }
 @keyframes drop {
@@ -386,3 +388,23 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .splash-logos img.adidas { height: 24px; }
 .splash-logos img.head { height: 34px; }
 .splash-logos img.babolat { height: 20px; }
+
+/* ---------- удар ракеткой по кнопке «Старт» ---------- */
+.splash-racket { position: absolute; width: 150px; height: 150px; left: -82px; top: 10px; opacity: 0; transform-origin: 50% 94%; transform: rotate(-85deg); pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3)); }
+.splash.go .splash-racket { animation: swing 0.62s cubic-bezier(0.3, 0.1, 0.4, 1) forwards; }
+@keyframes swing {
+  0% { opacity: 0; transform: rotate(-85deg); }
+  18% { opacity: 1; }
+  52% { opacity: 1; transform: rotate(16deg); }
+  100% { opacity: 0; transform: rotate(40deg); }
+}
+.splash.go .ball.big { animation: hit 0.75s cubic-bezier(0.2, 0.6, 0.3, 1) 0.33s forwards; }
+@keyframes hit {
+  0% { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(110px, -520px) scale(0.18) rotate(720deg); opacity: 0; }
+}
+.splash.go .splash-main > :not(.ball-wrap), .splash.go .splash-logos { animation: fade-out 0.3s ease-in forwards; }
+@keyframes fade-out { to { opacity: 0; } }
+.splash.go { animation: splash-out 0.3s ease-in 1s forwards; }
+@keyframes splash-out { to { opacity: 0; } }

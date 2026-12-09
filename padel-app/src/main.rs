@@ -251,19 +251,50 @@ fn Powered(#[props(default)] only: &'static str, #[props(default)] splash: bool)
     }
 }
 
-/// Стартовый экран: название и «powered by». Закрывается кнопкой.
+/// Стартовый экран: название и «powered by». По кнопке ракетка бьёт по мячу, затем открывается приложение.
 #[component]
 fn Splash(open: Signal<bool>) -> Element {
     let mut open = open;
+    let mut going = use_signal(|| false);
     let ctx = use_context::<Ctx>();
     let resume = ctx.state.read().is_some();
     rsx! {
-        div { class: "splash", role: "dialog", aria_label: "Sunday Padel",
+        div { class: if *going.read() { "splash go" } else { "splash" }, role: "dialog", aria_label: "Sunday Padel",
             div { class: "splash-main",
-                span { class: "ball big", aria_hidden: "true" }
+                div { class: "ball-wrap",
+                    span { class: "ball big", aria_hidden: "true" }
+                    svg { class: "splash-racket", view_box: "0 0 24 24",
+                        path { d: "M12 1.6c4.5 0 7.3 3 7.3 6.8 0 3.9-2.6 6-5 7.7H9.7c-2.4-1.7-5-3.8-5-7.7 0-3.8 2.8-6.8 7.3-6.8Z", fill: "#fff" }
+                        path { d: "M9.6 16.3h4.8l-.7 2H10.3z", fill: "#fff" }
+                        path { d: "M12 18.3v4.2", stroke: "#fff", stroke_width: "3.4", stroke_linecap: "round" }
+                        circle { cx: "10.2", cy: "5.9", r: "0.9", fill: "#1d4aa8" }
+                        circle { cx: "13.8", cy: "5.9", r: "0.9", fill: "#1d4aa8" }
+                        circle { cx: "12", cy: "8.5", r: "0.9", fill: "#1d4aa8" }
+                        circle { cx: "8.8", cy: "9.2", r: "0.9", fill: "#1d4aa8" }
+                        circle { cx: "15.2", cy: "9.2", r: "0.9", fill: "#1d4aa8" }
+                        circle { cx: "10.5", cy: "11.9", r: "0.9", fill: "#1d4aa8" }
+                        circle { cx: "13.5", cy: "11.9", r: "0.9", fill: "#1d4aa8" }
+                    }
+                }
                 h1 { "Sunday Padel" }
                 p { class: "splash-sub", "Draft Mexicano" }
-                button { class: "cta splash-go", onclick: move |_| open.set(false), if resume { "Продолжить" } else { "Старт" } }
+                button {
+                    class: "cta splash-go",
+                    disabled: *going.read(),
+                    onclick: move |_| {
+                        if *going.read() {
+                            return;
+                        }
+                        going.set(true);
+                        spawn(async move {
+                            // без анимации (системная настройка) открываем сразу
+                            let mut ev = document::eval("const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; await new Promise(r => setTimeout(r, rm ? 0 : 1300)); dioxus.send(true);");
+                            let _ = ev.recv::<bool>().await;
+                            open.set(false);
+                        });
+                    },
+                    if resume { "Продолжить" } else { "Старт" }
+                }
             }
             Powered { splash: true }
         }
