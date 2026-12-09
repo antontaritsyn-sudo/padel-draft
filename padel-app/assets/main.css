@@ -320,14 +320,6 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
   display: flex; flex-direction: column; gap: 14px;
 }
 .podium.inline { order: -1; width: 100%; box-shadow: 0 10px 24px rgba(10, 113, 66, 0.3); }
-.pod-head { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
-.pod-head .ico { width: 28px; height: 28px; color: var(--ball); }
-.pod-win { display: flex; align-items: center; gap: 14px; }
-.pod-name { font-size: 32px; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; }
-.pod-pts { color: var(--ball); font-weight: 800; margin-top: 2px; }
-.pod-row { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.16); border-radius: 18px; padding: 10px 14px; font-weight: 750; }
-.pod-place { min-width: 62px; opacity: .85; font-size: 14px; font-weight: 700; }
-.pod-sum { margin-left: auto; font-variant-numeric: tabular-nums; }
 .overlay {
   position: fixed; inset: 0; z-index: 40; padding: 20px;
   display: flex; align-items: center; justify-content: center;
@@ -428,3 +420,19 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .share-preview { width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--outline); display: block; background: var(--surface-2); aspect-ratio: 1080 / 1350; }
 .quiet.light { color: #fff; border-color: rgba(255, 255, 255, 0.55); }
 .quiet.light:active { background: rgba(255, 255, 255, 0.15); }
+
+/* ---------- кубок и медали ---------- */
+.pod-head { font-weight: 800; font-size: 18px; color: var(--ball); }
+.pod-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pod-wins { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pod-name { font-size: 34px; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.pod-pts { color: var(--ball); font-weight: 800; margin-top: 4px; }
+.pod-trophy { flex: none; display: inline-flex; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28)); }
+.pod-trophy svg { width: 96px; height: 96px; }
+.pod-row { display: flex; align-items: center; gap: 12px; border-radius: 20px; padding: 8px 16px 8px 10px; font-weight: 750; }
+.pod-row.silver { background: linear-gradient(90deg, rgba(228, 235, 243, 0.34), rgba(228, 235, 243, 0.12)); box-shadow: inset 4px 0 0 #cfd8e3; }
+.pod-row.bronze { background: linear-gradient(90deg, rgba(236, 168, 108, 0.36), rgba(236, 168, 108, 0.12)); box-shadow: inset 4px 0 0 #d99557; }
+.pod-medal { flex: none; display: inline-flex; }
+.pod-medal svg { width: 34px; height: 41px; }
+.pod-rname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pod-sum { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 20px; }

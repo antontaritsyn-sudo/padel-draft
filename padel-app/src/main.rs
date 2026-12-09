@@ -190,28 +190,43 @@ fn Icon(kind: &'static str) -> Element {
     }
 }
 
-/// Итоги: победитель и 2–3 места (при равенстве мест показываем всех).
+/// Золотой кубок (SVG).
+const TROPHY_SVG: &str = r##"<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98f"/><stop offset="1" stop-color="#e49a00"/></linearGradient></defs><path d="M17 12H9c-.5 10 4 16 11 17.5M47 12h8c.5 10-4 16-11 17.5" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/><path d="M17 8h30v13c0 11-6.5 17-15 17s-15-6-15-17V8z" fill="url(#gold)"/><path d="M28 37h8v9h-8z" fill="#e49a00"/><path d="M19 49h26a3 3 0 0 1 3 3v3H16v-3a3 3 0 0 1 3-3z" fill="url(#gold)"/><path d="M22 12h5v14c-3-2-5-6-5-10V12z" fill="#fff" opacity=".4"/><path d="M32 14.5l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#c98500" opacity=".65"/></svg>"##;
+
+/// Медаль за 2 (серебро) или 3 (бронза) место (SVG).
+fn medal_svg(place: u32) -> String {
+    let (id, c1, c2, ribbon, ink) = if place == 2 {
+        ("silver", "#f7f9fc", "#a3b0be", "#5f7b9f", "#46566a")
+    } else {
+        ("bronze", "#f6c08e", "#b06a2c", "#8c4a1f", "#5a2f0e")
+    };
+    format!(
+        r##"<svg viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="{id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></linearGradient></defs><path d="M11 0h9l5 17h-9z" fill="{ribbon}"/><path d="M29 0h-9l-5 17h9z" fill="{ribbon}" opacity=".8"/><circle cx="20" cy="30" r="15" fill="url(#{id})"/><circle cx="20" cy="30" r="11.5" fill="none" stroke="{ink}" stroke-opacity=".35" stroke-width="1.5"/><text x="20" y="36" text-anchor="middle" font-size="17" font-weight="800" fill="{ink}" font-family="-apple-system, system-ui, sans-serif">{place}</text></svg>"##
+    )
+}
+
+/// Итоги: победитель с кубком и 2–3 места с медалями (при равенстве мест показываем всех).
 fn podium(rows: &[Standing]) -> Element {
     let winners: Vec<&Standing> = rows.iter().filter(|r| r.place == 1).collect();
     let others: Vec<&Standing> = rows.iter().filter(|r| r.place == 2 || r.place == 3).collect();
     let title = if winners.len() > 1 { "Победители" } else { "Победитель" };
     rsx! {
-        div { class: "pod-head",
-            Icon { kind: "table" }
-            span { "{title}" }
-        }
-        for w in winners {
-            div { class: "pod-win", key: "{w.player}",
-                div {
-                    div { class: "pod-name", "{w.name}" }
-                    div { class: "pod-pts", "{w.points} очков" }
+        div { class: "pod-head", span { "{title}" } }
+        div { class: "pod-hero",
+            div { class: "pod-wins",
+                for w in winners {
+                    div { class: "pod-win", key: "{w.player}",
+                        div { class: "pod-name", "{w.name}" }
+                        div { class: "pod-pts", "{w.points} очков" }
+                    }
                 }
             }
+            span { class: "pod-trophy", dangerous_inner_html: TROPHY_SVG }
         }
         for r in others {
-            div { class: "pod-row", key: "{r.player}",
-                span { class: "pod-place", "{r.place} место" }
-                span { "{r.name}" }
+            div { class: if r.place == 2 { "pod-row silver" } else { "pod-row bronze" }, key: "{r.player}",
+                span { class: "pod-medal", dangerous_inner_html: medal_svg(r.place) }
+                span { class: "pod-rname", "{r.name}" }
                 span { class: "pod-sum", "{r.points}" }
             }
         }
