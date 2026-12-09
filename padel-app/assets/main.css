@@ -136,7 +136,7 @@ h3 { font-size: 18px; font-weight: 750; }
 /* ---------- создание турнира ---------- */
 .hero { display: flex; flex-direction: column; gap: 10px; }
 .pitch.mini { min-height: 110px; display: block; margin-bottom: 4px; }
-.hero-ball { position: absolute; left: 22%; top: 50%; width: 38px; height: 38px; margin-top: -19px; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3); }
+.hero-ball { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin-top: -19px; margin-left: -19px; z-index: 3; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3); }
 .players { display: flex; flex-direction: column; gap: 10px; }
 .prow { display: flex; align-items: center; gap: 12px; }
 .field {
