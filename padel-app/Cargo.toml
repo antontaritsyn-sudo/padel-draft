@@ -11,5 +11,6 @@ js-sys = "0.3"
 web-sys = { version = "0.3", features = ["Window", "Storage"] }
 
 [features]
-# Логотипы брендов (файлы лежат в brand/, в git не попадают). Только для своей сборки APK.
+# Логотипы брендов из папки brand/ (включены по умолчанию; без них будет обычная ракетка).
+default = ["brands"]
 brands = []

@@ -360,3 +360,28 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .brandchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .brandchip { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 14px; border-radius: 12px; background: #fff; border: 1px solid var(--outline); }
 .brandchip img { height: 20px; width: auto; max-width: 84px; object-fit: contain; }
+
+/* ---------- стартовый экран ---------- */
+.splash {
+  position: fixed; inset: 0; z-index: 100; color: #fff; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: calc(18vh + env(safe-area-inset-top)) 24px calc(7vh + env(safe-area-inset-bottom));
+  background: linear-gradient(165deg, var(--court) 0%, var(--court-2) 100%);
+}
+.splash-main { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.splash h1 { font-size: 40px; font-weight: 900; letter-spacing: -0.02em; }
+.splash-sub { color: rgba(255, 255, 255, 0.78); font-size: 17px; font-weight: 600; }
+.ball.big { width: 92px; height: 92px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3); animation: drop 0.9s ease-out; }
+.ball.big::before, .ball.big::after { border-width: 3px; }
+@keyframes drop {
+  0% { transform: translateY(-60px); opacity: 0; }
+  55% { transform: translateY(0); opacity: 1; }
+  75% { transform: translateY(-14px); }
+  100% { transform: translateY(0); }
+}
+.splash-logos { color: rgba(255, 255, 255, 0.75); margin: 0; gap: 14px; }
+.splash-logos .brandchips { gap: 26px; align-items: center; }
+.splash-logos img { height: 22px; width: auto; filter: brightness(0) invert(1); opacity: 0.95; }
+.splash-logos img.adidas { height: 24px; }
+.splash-logos img.head { height: 34px; }
+.splash-logos img.babolat { height: 20px; }

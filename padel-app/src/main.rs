@@ -221,18 +221,23 @@ mod brand {
 }
 
 /// Строка «powered by» с логотипами; `only` оставляет один бренд (nox, babolat, adidas, head).
+/// `splash` показывает логотипы без плашек (для стартового экрана).
 #[component]
-fn Powered(#[props(default)] only: &'static str) -> Element {
+fn Powered(#[props(default)] only: &'static str, #[props(default)] splash: bool) -> Element {
     #[cfg(feature = "brands")]
     {
         let all = [("nox", brand::NOX, "NOX"), ("babolat", brand::BABOLAT, "Babolat"), ("adidas", brand::ADIDAS, "Adidas"), ("head", brand::HEAD, "HEAD")];
         rsx! {
-            div { class: "powered",
+            div { class: if splash { "powered splash-logos" } else { "powered" },
                 span { class: "powered-l", "powered by" }
                 div { class: "brandchips",
                     for (key , src , alt) in all {
                         if only.is_empty() || only == key {
-                            span { class: "brandchip", key: "{key}", img { src: "{src}", alt: "{alt}" } }
+                            if splash {
+                                img { key: "{key}", class: "{key}", src: "{src}", alt: "{alt}" }
+                            } else {
+                                span { class: "brandchip", key: "{key}", img { src: "{src}", alt: "{alt}" } }
+                            }
                         }
                     }
                 }
@@ -241,8 +246,29 @@ fn Powered(#[props(default)] only: &'static str) -> Element {
     }
     #[cfg(not(feature = "brands"))]
     {
-        let _ = only;
+        let _ = (only, splash);
         rsx! {}
+    }
+}
+
+/// Стартовый экран: название и «powered by». Закрывается сам или по нажатию.
+#[component]
+fn Splash(open: Signal<bool>) -> Element {
+    let mut open = open;
+    use_future(move || async move {
+        let mut ev = document::eval("await new Promise(r => setTimeout(r, 2200)); dioxus.send(true);");
+        let _ = ev.recv::<bool>().await;
+        open.set(false);
+    });
+    rsx! {
+        div { class: "splash", role: "presentation", onclick: move |_| open.set(false),
+            div { class: "splash-main",
+                span { class: "ball big", aria_hidden: "true" }
+                h1 { "Sunday Padel" }
+                p { class: "splash-sub", "Турнир по паделу на 8 игроков" }
+            }
+            Powered { splash: true }
+        }
     }
 }
 
@@ -267,6 +293,7 @@ fn App() -> Element {
     let confirm_new = use_signal(|| false);
     let ctx = use_context_provider(|| Ctx { state, notice, seen, confirm_new });
     let mut tab = use_signal(|| Tab::Play);
+    let splash = use_signal(|| true);
 
     let tour = ctx.state.read().clone();
     let (cur, total, finished) = match &tour {
@@ -326,6 +353,10 @@ fn App() -> Element {
                 span { "{msg}" }
                 button { class: "toast-x", onclick: move |_| { let mut n = ctx.notice; n.set(None) }, "Закрыть" }
             }
+        }
+
+        if *splash.read() {
+            Splash { open: splash }
         }
 
         if *ctx.confirm_new.read() {
@@ -457,7 +488,6 @@ fn Setup() -> Element {
             "Начать турнир"
         }
         p { class: "foot", "Турнир сохраняется на этом устройстве автоматически." }
-        Powered {}
     }
 }
 
