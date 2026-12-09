@@ -103,7 +103,6 @@ fn Avatar(id: PlayerId, name: String, #[props(default)] small: bool) -> Element 
     rsx! {
         span {
             class: if small { "avatar sm" } else { "avatar" },
-            style: "--c: var(--p{id})",
             aria_hidden: "true",
             "{initial}"
         }
@@ -337,7 +336,7 @@ fn Setup() -> Element {
             div { class: "players",
                 for i in 0..PLAYERS {
                     label { class: "prow", key: "{i}",
-                        span { class: "avatar", style: "--c: var(--p{i})", aria_hidden: "true",
+                        span { class: "avatar", aria_hidden: "true",
                             if names.read()[i].trim().is_empty() { "{i + 1}" } else { "{names.read()[i].trim().chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default()}" }
                         }
                         input {
