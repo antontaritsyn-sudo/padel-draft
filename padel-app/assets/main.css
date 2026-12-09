@@ -353,3 +353,10 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 
 /* номер игрока в списке при создании турнира */
 .pnum { width: 28px; flex: none; text-align: center; color: var(--muted); font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+
+/* ---------- логотипы брендов (сборка с функцией brands) ---------- */
+.logo-mask { display: inline-block; width: 28px; height: 18px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.powered { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.brandchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.brandchip { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 14px; border-radius: 12px; background: #fff; border: 1px solid var(--outline); }
+.brandchip img { height: 20px; width: auto; max-width: 84px; object-fit: contain; }

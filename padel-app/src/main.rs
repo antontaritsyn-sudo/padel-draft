@@ -98,6 +98,9 @@ fn download_text(ctx: Ctx, filename: &str, text: String) {
 
 #[component]
 fn Icon(kind: &'static str) -> Element {
+    if kind == "play" {
+        return play_icon();
+    }
     rsx! {
         svg {
             class: "ico",
@@ -110,21 +113,6 @@ fn Icon(kind: &'static str) -> Element {
             stroke_linecap: "round",
             stroke_linejoin: "round",
             match kind {
-                // ракетка для падела: цельная голова с отверстиями, перемычка и короткая толстая ручка
-                "play" => rsx! {
-                    g { transform: "rotate(35 12 12)",
-                        path { d: "M12 1.6c4.5 0 7.3 3 7.3 6.8 0 3.9-2.6 6-5 7.7H9.7c-2.4-1.7-5-3.8-5-7.7 0-3.8 2.8-6.8 7.3-6.8Z" }
-                        path { d: "M9.6 16.3h4.8l-.7 2H10.3z", fill: "currentColor", stroke_width: "1" }
-                        path { d: "M12 18.3v3.9", stroke_width: "3.2" }
-                        circle { cx: "10.2", cy: "5.9", r: "0.85", fill: "currentColor", stroke: "none" }
-                        circle { cx: "13.8", cy: "5.9", r: "0.85", fill: "currentColor", stroke: "none" }
-                        circle { cx: "12", cy: "8.5", r: "0.85", fill: "currentColor", stroke: "none" }
-                        circle { cx: "8.8", cy: "9.2", r: "0.85", fill: "currentColor", stroke: "none" }
-                        circle { cx: "15.2", cy: "9.2", r: "0.85", fill: "currentColor", stroke: "none" }
-                        circle { cx: "10.5", cy: "11.9", r: "0.85", fill: "currentColor", stroke: "none" }
-                        circle { cx: "13.5", cy: "11.9", r: "0.85", fill: "currentColor", stroke: "none" }
-                    }
-                },
                 "plus" => rsx! { path { d: "M12 5v14M5 12h14" } },
                 "table" => rsx! { path { d: "M7 4h10v4a5 5 0 0 1-10 0V4Zm0 2H4v1a3 3 0 0 0 3 3m10-4h3v1a3 3 0 0 1-3 3M12 13v4m-4 3h8m-6-3h4" } },
                 _ => rsx! { path { d: "M12 3 5 6v5c0 4.4 2.9 8.3 7 10 4.1-1.7 7-5.6 7-10V6l-7-3Zm-3 9 2.2 2.2L15 10.5" } },
@@ -184,6 +172,78 @@ fn form_of(t: &Tournament, id: PlayerId) -> Vec<Option<bool>> {
 /// «из 1 матча», «из 2 матчей».
 fn matches_word(n: u32) -> &'static str {
     if n == 1 { "матча" } else { "матчей" }
+}
+
+/// Иконка вкладки «Игра»: ракетка для падела (обычная сборка).
+#[cfg(not(feature = "brands"))]
+fn play_icon() -> Element {
+    rsx! {
+        svg {
+            class: "ico",
+            view_box: "0 0 24 24",
+            width: "24",
+            height: "24",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "2",
+            stroke_linecap: "round",
+            stroke_linejoin: "round",
+            g { transform: "rotate(35 12 12)",
+                path { d: "M12 1.6c4.5 0 7.3 3 7.3 6.8 0 3.9-2.6 6-5 7.7H9.7c-2.4-1.7-5-3.8-5-7.7 0-3.8 2.8-6.8 7.3-6.8Z" }
+                path { d: "M9.6 16.3h4.8l-.7 2H10.3z", fill: "currentColor", stroke_width: "1" }
+                path { d: "M12 18.3v3.9", stroke_width: "3.2" }
+                circle { cx: "10.2", cy: "5.9", r: "0.85", fill: "currentColor", stroke: "none" }
+                circle { cx: "13.8", cy: "5.9", r: "0.85", fill: "currentColor", stroke: "none" }
+                circle { cx: "12", cy: "8.5", r: "0.85", fill: "currentColor", stroke: "none" }
+                circle { cx: "8.8", cy: "9.2", r: "0.85", fill: "currentColor", stroke: "none" }
+                circle { cx: "15.2", cy: "9.2", r: "0.85", fill: "currentColor", stroke: "none" }
+                circle { cx: "10.5", cy: "11.9", r: "0.85", fill: "currentColor", stroke: "none" }
+                circle { cx: "13.5", cy: "11.9", r: "0.85", fill: "currentColor", stroke: "none" }
+            }
+        }
+    }
+}
+
+/// Иконка вкладки «Игра» в сборке с логотипами: три полосы, окрашиваются цветом темы.
+#[cfg(feature = "brands")]
+fn play_icon() -> Element {
+    rsx! { span { class: "logo-mask", style: "--m: url({brand::ADIDAS})", aria_hidden: "true" } }
+}
+
+/// Логотипы брендов подключаются только функцией `brands`: файлы лежат в `brand/` и в git не попадают.
+#[cfg(feature = "brands")]
+mod brand {
+    use dioxus::prelude::*;
+    pub const NOX: Asset = asset!("/brand/nox.png");
+    pub const BABOLAT: Asset = asset!("/brand/babolat.png");
+    pub const ADIDAS: Asset = asset!("/brand/adidas.png");
+    pub const HEAD: Asset = asset!("/brand/head.png");
+}
+
+/// Строка «powered by» с логотипами; `only` оставляет один бренд (nox, babolat, adidas, head).
+#[component]
+fn Powered(#[props(default)] only: &'static str) -> Element {
+    #[cfg(feature = "brands")]
+    {
+        let all = [("nox", brand::NOX, "NOX"), ("babolat", brand::BABOLAT, "Babolat"), ("adidas", brand::ADIDAS, "Adidas"), ("head", brand::HEAD, "HEAD")];
+        rsx! {
+            div { class: "powered",
+                span { class: "powered-l", "powered by" }
+                div { class: "brandchips",
+                    for (key , src , alt) in all {
+                        if only.is_empty() || only == key {
+                            span { class: "brandchip", key: "{key}", img { src: "{src}", alt: "{alt}" } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    #[cfg(not(feature = "brands"))]
+    {
+        let _ = only;
+        rsx! {}
+    }
 }
 
 // ---------- приложение ----------
@@ -397,6 +457,7 @@ fn Setup() -> Element {
             "Начать турнир"
         }
         p { class: "foot", "Турнир сохраняется на этом устройстве автоматически." }
+        Powered {}
     }
 }
 
@@ -662,6 +723,7 @@ fn TableView() -> Element {
                 }
             }
         }
+        Powered { only: "nox" }
     }
 }
 
@@ -712,5 +774,6 @@ fn Backup() -> Element {
                 "Загрузить"
             }
         }
+        Powered { only: "babolat" }
     }
 }

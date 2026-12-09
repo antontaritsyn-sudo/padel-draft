@@ -9,3 +9,7 @@ dioxus = { version = "0.7", features = ["web"] }
 serde_json = "1"
 js-sys = "0.3"
 web-sys = { version = "0.3", features = ["Window", "Storage"] }
+
+[features]
+# Логотипы брендов (файлы лежат в brand/, в git не попадают). Только для своей сборки APK.
+brands = []
